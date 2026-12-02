@@ -1,18 +1,1 @@
-{
-  "functions": {
-    "api/index.js": {
-      "includeFiles": [
-        "views/**",
-        "public/**",
-        "src/**",
-        "package.json"
-      ]
-    }
-  },
-  "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/api/index.js"
-    }
-  ]
-}
+{"functions":{"api/index.js":{"includeFiles":"{views,public,src}/**"}},"rewrites":[{"destination":"/api/index.js","source":"/(.*)"}]}
