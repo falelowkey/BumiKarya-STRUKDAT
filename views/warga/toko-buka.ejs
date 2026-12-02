@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('../partials/head', { judul: typeof judul !== 'undefined' ? judul : 'Buka Toko Saya', leaflet: false }) %>
+</head>
+<body class="bg-krem text-gray-800 font-sans min-h-screen flex flex-col">
+  <%- include('../partials/header') %>
+
+  <main class="flex-1 max-w-2xl mx-auto px-4 py-8 w-full">
+    <h1 class="text-2xl sm:text-3xl font-bold text-daun-800">Buka Toko Saya</h1>
+    <p class="mt-1 text-gray-600">Daftarkan dirimu sebagai penjual di BumiKarya. Setelah mendaftar, admin akan meninjau toko Anda — produk baru bisa ditambahkan setelah toko disetujui.</p>
+
+    <% const tokoLama = (typeof toko !== 'undefined' && toko) ? toko : null; %>
+    <% if (tokoLama && tokoLama.status === 'ditolak') { %>
+      <p class="mt-4 bg-red-50 border border-red-300 text-red-800 px-4 py-3 rounded-lg text-sm">Pendaftaran toko sebelumnya ditolak admin.<% if (tokoLama.alasan_penolakan) { %> Alasan: <strong><%= tokoLama.alasan_penolakan %></strong><% } %> Perbaiki datamu di bawah ini, lalu kirim ulang.</p>
+    <% } %>
+
+    <% const rek = (typeof rekening !== 'undefined' && rekening) ? rekening : null; %>
+    <% if (rek) { %>
+      <p class="mt-4 bg-daun-50 border border-daun-200 text-daun-900 px-4 py-3 rounded-lg text-sm">Kamu sudah mengisi rekening pencairan (<%= rek.nama_bank %> — <%= rek.no_rekening %>). Data rekening di bawah sudah terisi dari rekening tersebut; kamu tetap bisa mengubahnya.</p>
+    <% } %>
+
+    <form action="/warga/toko/buka" method="POST" class="mt-6 bg-white rounded-xl shadow p-6 space-y-4">
+      <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+
+      <h2 class="text-lg font-bold text-daun-800">Data Diri &amp; Toko</h2>
+      <div>
+        <label for="nama_toko" class="block text-sm font-semibold mb-1">Nama toko</label>
+        <input type="text" id="nama_toko" name="nama_toko" required maxlength="120" placeholder="Contoh: Kerajinan Bu Ratna" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus-visible">
+      </div>
+      <div>
+        <label for="alamat" class="block text-sm font-semibold mb-1">Alamat toko</label>
+        <textarea id="alamat" name="alamat" rows="3" required placeholder="Jalan, nomor rumah, RT/RW, kelurahan, kecamatan, kota" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus-visible"></textarea>
+      </div>
+      <div>
+        <label for="no_hp" class="block text-sm font-semibold mb-1">Nomor HP</label>
+        <input type="text" id="no_hp" name="no_hp" required maxlength="20" placeholder="Contoh: 081234567890" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus-visible">
+      </div>
+
+      <h2 class="text-lg font-bold text-daun-800 pt-2">Rekening yang Aktif</h2>
+      <p class="text-sm text-gray-600">Rekening ini dipakai admin untuk mencairkan dana penjualanmu. Data yang sama juga tersimpan sebagai rekening pencairanmu.</p>
+      <div>
+        <label for="nama_bank" class="block text-sm font-semibold mb-1">Nama bank</label>
+        <input type="text" id="nama_bank" name="nama_bank" required maxlength="50" value="<%= rek ? rek.nama_bank : '' %>" placeholder="Contoh: BCA" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus-visible">
+      </div>
+      <div>
+        <label for="no_rekening" class="block text-sm font-semibold mb-1">Nomor rekening</label>
+        <input type="text" id="no_rekening" name="no_rekening" required maxlength="30" value="<%= rek ? rek.no_rekening : '' %>" placeholder="Contoh: 1234567890" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus-visible">
+      </div>
+      <div>
+        <label for="atas_nama" class="block text-sm font-semibold mb-1">Atas nama</label>
+        <input type="text" id="atas_nama" name="atas_nama" required maxlength="100" value="<%= rek ? rek.atas_nama : '' %>" placeholder="Nama pemilik rekening" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus-visible">
+      </div>
+
+      <div class="flex gap-3 pt-2">
+        <button type="submit" class="flex-1 bg-daun-600 hover:bg-daun-700 text-white font-semibold px-4 py-2.5 rounded-lg">Daftar &amp; Kirim ke Admin</button>
+        <a href="/warga/toko" class="px-4 py-2.5 rounded-lg border border-gray-300 font-semibold hover:bg-gray-50">Batal</a>
+      </div>
+    </form>
+  </main>
+
+  <%- include('../partials/footer') %>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('../partials/head', { judul: typeof judul !== 'undefined' ? judul : 'Keranjang', leaflet: false }) %>
+</head>
+<body class="bg-krem text-gray-800 font-sans min-h-screen flex flex-col">
+  <%- include('../partials/header') %>
+
+  <main class="flex-1 max-w-4xl mx-auto px-4 py-8 w-full">
+    <h1 class="text-2xl sm:text-3xl font-bold text-daun-800">Keranjang Belanja</h1>
+
+    <% const daftarItem = (typeof keranjang !== 'undefined' && keranjang) ? keranjang : ((typeof items !== 'undefined' && items) ? items : []); %>
+    <% if (daftarItem.length === 0) { %>
+      <p class="mt-6 bg-white rounded-xl shadow p-6 text-gray-600">Keranjangmu masih kosong. <a href="/katalog" class="text-daun-700 font-semibold hover:underline">Yuk lihat katalog kerajinan</a>.</p>
+    <% } else { %>
+      <form action="/keranjang/undo" method="POST" class="mt-4">
+        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+        <button type="submit" class="bg-white border border-tanah-500 text-tanah-700 font-semibold px-4 py-2 rounded-lg hover:bg-tanah-50" data-konfirmasi="Batalkan perubahan terakhir pada keranjang?">↩ Batalkan perubahan terakhir</button>
+      </form>
+
+      <ul class="mt-4 space-y-3">
+        <% let total = 0; %>
+        <% daftarItem.forEach(function(item) { const subtotal = (item.harga || 0) * (item.jumlah || 1); total += subtotal; %>
+          <li class="bg-white rounded-xl shadow p-4 flex flex-wrap items-center gap-4">
+            <% if (item.foto) { %><img src="<%= item.foto %>" alt="Foto <%= item.nama %>" class="w-16 h-16 object-cover rounded-lg"><% } else { %><div class="w-16 h-16 bg-daun-100 flex items-center justify-center text-2xl rounded-lg" aria-hidden="true">♻️</div><% } %>
+            <div class="flex-1 min-w-[10rem]">
+              <p class="font-semibold text-daun-900"><%= item.nama %></p>
+              <p class="text-sm text-gray-600">Rp <%= (item.harga || 0).toLocaleString('id-ID') %> × <%= item.jumlah %></p>
+            </div>
+            <form action="/keranjang/ubah" method="POST" class="flex items-center gap-2">
+              <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+              <input type="hidden" name="produk_id" value="<%= item.produk_id %>">
+              <label for="jumlah-<%= item.produk_id %>" class="sr-only">Jumlah <%= item.nama %></label>
+              <input type="number" id="jumlah-<%= item.produk_id %>" name="jumlah" value="<%= item.jumlah %>" min="0" class="w-20 border border-gray-300 rounded-lg px-2 py-1.5 focus-visible">
+              <button type="submit" class="text-sm bg-daun-100 text-daun-800 font-semibold px-3 py-1.5 rounded-lg hover:bg-daun-200">Ubah</button>
+            </form>
+            <p class="font-bold text-tanah-600 w-28 text-right">Rp <%= subtotal.toLocaleString('id-ID') %></p>
+            <form action="/keranjang/hapus" method="POST">
+              <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+              <input type="hidden" name="produk_id" value="<%= item.produk_id %>">
+              <button type="submit" class="text-sm text-red-700 font-semibold hover:underline" data-konfirmasi="Hapus <%= item.nama %> dari keranjang?">Hapus</button>
+            </form>
+          </li>
+        <% }) %>
+      </ul>
+
+      <div class="mt-6 bg-white rounded-xl shadow p-5 flex flex-wrap items-center justify-between gap-4">
+        <p class="text-lg">Total: <strong class="text-tanah-600">Rp <%= (typeof totalHarga !== 'undefined' ? totalHarga : total).toLocaleString('id-ID') %></strong></p>
+        <a href="/checkout" class="bg-daun-600 hover:bg-daun-700 text-white font-semibold px-6 py-3 rounded-xl">Lanjut ke Checkout →</a>
+      </div>
+    <% } %>
+  </main>
+
+  <%- include('../partials/footer') %>
+  <script src="/js/main.js"></script>
+</body>
+</html>

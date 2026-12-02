@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('../partials/head', { judul: typeof judul !== 'undefined' ? judul : 'Review Produk', leaflet: false }) %>
+</head>
+<body class="bg-krem text-gray-800 font-sans min-h-screen flex flex-col">
+  <%- include('../partials/header') %>
+
+  <main class="flex-1 max-w-4xl mx-auto px-4 py-8 w-full">
+    <h1 class="text-2xl sm:text-3xl font-bold text-daun-800">Review Produk</h1>
+    <%- include('../partials/nav-admin') %>
+
+    <p class="mt-6 text-lg">Menunggu review (<strong><%= typeof jumlahMenunggu !== 'undefined' ? jumlahMenunggu : ((typeof antrean !== 'undefined' && antrean) ? antrean.length : 0) %></strong>)</p>
+    <p class="text-sm text-gray-600">Diurutkan dari pengajuan paling lama. Hanya produk yang disetujui yang tampil di katalog dan bisa dibeli.</p>
+
+    <section class="mt-4 bg-white rounded-xl shadow p-5">
+      <h2 class="font-bold text-daun-900">Panduan kelayakan (checklist bantu)</h2>
+      <ul class="mt-2 text-sm text-gray-700 list-disc list-inside space-y-1">
+        <li>Produk memang olahan barang bekas.</li>
+        <li>Bukan barang berbahaya atau ilegal.</li>
+        <li>Foto dan deskripsi jelas.</li>
+      </ul>
+    </section>
+
+    <% const daftar = (typeof antrean !== 'undefined' && antrean) ? antrean : []; %>
+    <% const daftarRiwayat = (typeof riwayat !== 'undefined' && riwayat) ? riwayat : []; %>
+    <% if (daftar.length === 0) { %>
+      <p class="mt-6 bg-white rounded-xl shadow p-6 text-gray-600">Tidak ada produk yang menunggu review.</p>
+    <% } else { %>
+      <ul class="mt-6 space-y-4">
+        <% daftar.forEach(function(p) { %>
+          <li class="bg-white rounded-xl shadow p-5">
+            <div class="flex flex-wrap gap-4">
+              <% if (p.foto) { %><img src="<%= p.foto %>" alt="Foto <%= p.nama %>" class="w-32 h-32 object-cover rounded-lg"><% } else { %><div class="w-32 h-32 bg-daun-100 flex items-center justify-center text-4xl rounded-lg" aria-hidden="true">♻️</div><% } %>
+              <div class="flex-1 min-w-0">
+                <p class="font-bold text-daun-900 text-lg"><%= p.nama %></p>
+                <p class="text-sm text-gray-600">Penjual: <strong><%= p.nama_penjual || p.nama_pembeli || ('#' + p.penjual_id) %></strong><% if (p.email_penjual) { %> (<%= p.email_penjual %>)<% } %></p>
+                <p class="text-sm">Harga: <strong class="text-tanah-600">Rp <%= (p.harga || 0).toLocaleString('id-ID') %></strong> · Stok: <%= p.stok %></p>
+                <% if (p.nama_kategori) { %><p class="text-sm">Kategori: <%= p.nama_kategori %></p><% } %>
+                <% if (p.bahan_bekas) { %><p class="text-sm">Bahan bekas: <%= p.bahan_bekas %></p><% } %>
+                <% if (p.deskripsi) { %><p class="text-sm text-gray-700 mt-1"><%= p.deskripsi %></p><% } %>
+                <% if (p.diajukan_at) { %><p class="text-xs text-gray-500 mt-1">Diajukan: <%= new Date(p.diajukan_at).toLocaleString('id-ID') %></p><% } %>
+                <% const rw = daftarRiwayat.filter(function(r) { return Number(r.produk_id) === Number(p.id); }); %>
+                <% if (rw.length > 0) { %>
+                  <div class="mt-2 text-sm">
+                    <p class="font-semibold">Riwayat keputusan:</p>
+                    <ul class="list-disc list-inside text-gray-700">
+                      <% rw.forEach(function(r) { %>
+                        <li><%= r.keputusan %> oleh <%= r.nama_admin || ('admin #' + r.admin_id) %> — <%= r.created_at ? new Date(r.created_at).toLocaleString('id-ID') : '' %><% if (r.alasan) { %> (<%= r.alasan %>)<% } %></li>
+                      <% }) %>
+                    </ul>
+                  </div>
+                <% } %>
+              </div>
+            </div>
+            <div class="mt-4 flex flex-wrap gap-2">
+              <form action="/admin/review/<%= p.id %>/setuju" method="POST">
+                <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                <button type="submit" class="bg-daun-600 hover:bg-daun-700 text-white font-semibold px-4 py-2 rounded-lg">Setujui</button>
+              </form>
+              <form action="/admin/review/<%= p.id %>/tangguhkan" method="POST" class="flex gap-2">
+                <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                <input type="text" name="alasan" placeholder="Alasan penangguhan (opsional)" class="border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                <button type="submit" class="bg-amber-500 hover:bg-amber-600 text-white font-semibold px-4 py-2 rounded-lg">Tangguhkan</button>
+              </form>
+            </div>
+            <form action="/admin/review/<%= p.id %>/tolak" method="POST" class="mt-2 flex gap-2">
+              <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+              <input type="text" name="alasan" required placeholder="Alasan penolakan (wajib)" class="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm">
+              <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-semibold px-4 py-2 rounded-lg">Tolak</button>
+            </form>
+          </li>
+        <% }) %>
+      </ul>
+      <form action="/admin/review/batalkan" method="POST" class="mt-6">
+        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+        <button type="submit" class="bg-white border border-gray-300 font-semibold px-4 py-2 rounded-lg hover:bg-gray-50">Batalkan keputusan terakhir</button>
+      </form>
+    <% } %>
+  </main>
+
+  <%- include('../partials/footer') %>
+</body>
+</html>

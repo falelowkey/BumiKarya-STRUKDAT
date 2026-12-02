@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('../partials/head', { judul: typeof judul !== 'undefined' ? judul : 'Dasbor Admin', leaflet: false }) %>
+</head>
+<body class="bg-krem text-gray-800 font-sans min-h-screen flex flex-col">
+  <%- include('../partials/header') %>
+
+  <main class="flex-1 max-w-6xl mx-auto px-4 py-8 w-full">
+    <h1 class="text-2xl sm:text-3xl font-bold text-daun-800">Dasbor Admin</h1>
+    <p class="mt-1 text-gray-600"><%= typeof sapaanAdmin !== 'undefined' && sapaanAdmin ? sapaanAdmin : 'Ringkasan aktivitas BumiKarya.' %></p>
+
+    <div class="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <a href="/admin/penjual" class="bg-white rounded-xl shadow p-5 hover:shadow-md block">
+        <p class="text-sm text-gray-600">Penjual Terdaftar</p>
+        <p class="mt-1 text-3xl font-bold text-daun-700"><%= (typeof totalPenjual !== 'undefined' && totalPenjual !== null ? totalPenjual : 0).toLocaleString('id-ID') %></p>
+        <p class="text-xs text-gray-500 mt-1">dari <%= (typeof totalToko !== 'undefined' && totalToko !== null ? totalToko : 0).toLocaleString('id-ID') %> toko terdaftar · klik untuk data penjual</p>
+      </a>
+      <div class="bg-white rounded-xl shadow p-5">
+        <p class="text-sm text-gray-600">Total Transaksi</p>
+        <p class="mt-1 text-3xl font-bold text-daun-700"><%= (typeof totalTransaksi !== 'undefined' && totalTransaksi !== null ? totalTransaksi : 0).toLocaleString('id-ID') %></p>
+      </div>
+      <div class="bg-white rounded-xl shadow p-5">
+        <p class="text-sm text-gray-600">Total Pengguna</p>
+        <p class="mt-1 text-3xl font-bold text-daun-700"><%= (typeof totalPengguna !== 'undefined' && totalPengguna !== null ? totalPengguna : 0).toLocaleString('id-ID') %></p>
+      </div>
+      <div class="bg-white rounded-xl shadow p-5">
+        <p class="text-sm text-gray-600">Total Poin Beredar</p>
+        <p class="mt-1 text-3xl font-bold text-daun-700"><%= (typeof totalPoin !== 'undefined' && totalPoin !== null ? totalPoin : 0).toLocaleString('id-ID') %></p>
+      </div>
+      <a href="/admin/review" class="bg-amber-50 border border-amber-200 rounded-xl shadow p-5 hover:shadow-md block">
+        <p class="text-sm text-gray-600">Produk Menunggu Review</p>
+        <p class="mt-1 text-3xl font-bold text-amber-700"><%= (typeof menungguReview !== 'undefined' && menungguReview !== null ? menungguReview : 0).toLocaleString('id-ID') %></p>
+      </a>
+      <a href="/admin/pembayaran" class="bg-amber-50 border border-amber-200 rounded-xl shadow p-5 hover:shadow-md block">
+        <p class="text-sm text-gray-600">Pembayaran Menunggu Verifikasi</p>
+        <p class="mt-1 text-3xl font-bold text-amber-700"><%= (typeof menungguVerifikasi !== 'undefined' && menungguVerifikasi !== null ? menungguVerifikasi : 0).toLocaleString('id-ID') %></p>
+      </a>
+      <a href="/admin/pencairan" class="bg-amber-50 border border-amber-200 rounded-xl shadow p-5 hover:shadow-md block">
+        <p class="text-sm text-gray-600">Pesanan Siap Cair</p>
+        <p class="mt-1 text-3xl font-bold text-amber-700"><%= (typeof siapCair !== 'undefined' && siapCair !== null ? siapCair : 0).toLocaleString('id-ID') %></p>
+      </a>
+    </div>
+
+    <% const terbaru = (typeof produkTerbaru !== 'undefined' && produkTerbaru) ? produkTerbaru : []; %>
+    <section class="mt-8">
+      <h2 class="text-lg font-bold text-daun-900">Produk Terbaru</h2>
+      <p class="text-sm text-gray-600">Semua produk, diurutkan dari persetujuan admin terbaru.</p>
+      <% if (terbaru.length === 0) { %>
+        <p class="mt-3 bg-white rounded-xl shadow p-6 text-gray-600">Belum ada produk yang disetujui.</p>
+      <% } else { %>
+        <ul class="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <% terbaru.forEach(function(p) { %>
+            <li class="bg-white rounded-xl shadow p-4">
+              <% if (p.foto) { %><img src="<%= p.foto %>" alt="Foto <%= p.nama %>" class="w-full h-32 object-cover rounded-lg"><% } else { %><div class="w-full h-32 bg-daun-100 flex items-center justify-center text-4xl rounded-lg" aria-hidden="true">♻️</div><% } %>
+              <p class="mt-2 font-bold text-daun-900"><%= p.nama %></p>
+              <p class="text-sm text-gray-600"><%= p.nama_kategori || '' %><% if (p.nama_kategori && p.nama_penjual) { %> · <% } %><%= p.nama_penjual || '' %></p>
+              <p class="text-sm mt-1">Rp <%= (p.harga || 0).toLocaleString('id-ID') %></p>
+              <% if (p.disetujui_at) { %><p class="text-xs text-gray-500 mt-1">Disetujui: <%= new Date(p.disetujui_at).toLocaleString('id-ID') %></p><% } %>
+            </li>
+          <% }) %>
+        </ul>
+      <% } %>
+    </section>
+
+    <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <a href="/admin/kategori" class="bg-white rounded-xl shadow p-5 hover:shadow-md block"><p class="font-bold text-daun-900">Kelola Kategori</p><p class="text-sm text-gray-600 mt-1">Tambah dan lihat pohon kategori barang bekas &amp; kerajinan.</p></a>
+      <a href="/admin/pengepul" class="bg-white rounded-xl shadow p-5 hover:shadow-md block"><p class="font-bold text-daun-900">Verifikasi Pengepul</p><p class="text-sm text-gray-600 mt-1">Periksa dan verifikasi mitra pengepul.</p></a>
+      <a href="/admin/peta" class="bg-white rounded-xl shadow p-5 hover:shadow-md block"><p class="font-bold text-daun-900">Kelola Peta</p><p class="text-sm text-gray-600 mt-1">Tambah titik lokasi dan jalan penghubung di peta.</p></a>
+      <a href="/admin/poin" class="bg-white rounded-xl shadow p-5 hover:shadow-md block"><p class="font-bold text-daun-900">Pengaturan Poin</p><p class="text-sm text-gray-600 mt-1">Ubah aturan perolehan dan penukaran poin.</p></a>
+      <a href="/admin/statistik" class="bg-white rounded-xl shadow p-5 hover:shadow-md block"><p class="font-bold text-daun-900">Statistik</p><p class="text-sm text-gray-600 mt-1">Lihat angka-angka penting platform.</p></a>
+      <a href="/admin/review" class="bg-white rounded-xl shadow p-5 hover:shadow-md block"><p class="font-bold text-daun-900">Review Produk</p><p class="text-sm text-gray-600 mt-1">Setujui, tolak, atau tangguhkan produk penjual.</p></a>
+      <a href="/admin/penjual" class="bg-white rounded-xl shadow p-5 hover:shadow-md block"><p class="font-bold text-daun-900">Data Penjual</p><p class="text-sm text-gray-600 mt-1">Informasi penjual, toko, dan rekeningnya.</p></a>
+      <a href="/admin/toko" class="bg-white rounded-xl shadow p-5 hover:shadow-md block"><p class="font-bold text-daun-900">Persetujuan Toko</p><p class="text-sm text-gray-600 mt-1">Setujui atau tolak pendaftaran toko penjual.</p></a>
+      <a href="/admin/pembayaran" class="bg-white rounded-xl shadow p-5 hover:shadow-md block"><p class="font-bold text-daun-900">Verifikasi Pembayaran</p><p class="text-sm text-gray-600 mt-1">Periksa bukti bayar dan tahan dana.</p></a>
+      <a href="/admin/pencairan" class="bg-white rounded-xl shadow p-5 hover:shadow-md block"><p class="font-bold text-daun-900">Pencairan Dana</p><p class="text-sm text-gray-600 mt-1">Cairkan dana pesanan selesai ke penjual.</p></a>
+      <a href="/admin/sengketa" class="bg-white rounded-xl shadow p-5 hover:shadow-md block"><p class="font-bold text-daun-900">Sengketa</p><p class="text-sm text-gray-600 mt-1">Putuskan keluhan: refund atau cairkan.</p></a>
+      <a href="/admin/laporan" class="bg-white rounded-xl shadow p-5 hover:shadow-md block"><p class="font-bold text-daun-900">Laporan Keuangan</p><p class="text-sm text-gray-600 mt-1">Komisi, pencairan, subsidi poin, dan ekspor CSV.</p></a>
+      <a href="/admin/pengaturan-sistem" class="bg-white rounded-xl shadow p-5 hover:shadow-md block"><p class="font-bold text-daun-900">Pengaturan Sistem</p><p class="text-sm text-gray-600 mt-1">Komisi, batas bayar, dan rekening admin.</p></a>
+    </div>
+  </main>
+
+  <%- include('../partials/footer') %>
+</body>
+</html>

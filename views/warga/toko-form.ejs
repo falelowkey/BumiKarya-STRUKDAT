@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('../partials/head', { judul: typeof judul !== 'undefined' ? judul : ((typeof produk !== 'undefined' && produk) ? 'Edit Produk' : 'Tambah Produk'), leaflet: false }) %>
+</head>
+<body class="bg-krem text-gray-800 font-sans min-h-screen flex flex-col">
+  <%- include('../partials/header') %>
+
+  <main class="flex-1 max-w-2xl mx-auto px-4 py-8 w-full">
+    <% const edit = (typeof produk !== 'undefined' && produk); %>
+    <h1 class="text-2xl sm:text-3xl font-bold text-daun-800"><%= edit ? 'Edit Produk' : 'Tambah Produk' %></h1>
+
+    <% if (typeof error !== 'undefined' && error) { %>
+      <p class="mt-4 bg-red-50 border border-red-300 text-red-800 px-4 py-3 rounded-lg" role="alert"><%= error %></p>
+    <% } %>
+
+    <% if (typeof hargaMinimum !== 'undefined' && hargaMinimum !== null) { %>
+      <p class="mt-4 bg-daun-50 border border-daun-200 text-daun-900 px-4 py-3 rounded-lg text-sm">Harga minimum produk: <strong>Rp <%= Number(hargaMinimum).toLocaleString('id-ID') %></strong> (komisi admin per item + biaya tambahan).</p>
+    <% } %>
+    <% if (edit && produk.status_review) { %>
+      <% const labelReview = { draft: 'Draf', menunggu_review: 'Menunggu review', disetujui: 'Disetujui', ditolak: 'Ditolak', ditangguhkan: 'Ditangguhkan' }; %>
+      <p class="mt-4 bg-white border border-gray-300 px-4 py-3 rounded-lg text-sm">Status review produk ini: <strong><%= labelReview[produk.status_review] || produk.status_review %></strong><% if (produk.status_review === 'ditolak' && produk.alasan_penolakan) { %> — Alasan: <%= produk.alasan_penolakan %><% } %><% if (produk.status_review === 'disetujui') { %>. Mengubah nama, harga, foto, bahan bekas, atau deskripsi akan mengirim produk ini untuk ditinjau ulang oleh admin.<% } %></p>
+    <% } %>
+
+    <form action="<%= edit ? '/warga/toko/' + produk.id + '/edit' : '/warga/toko/baru' %>" method="POST" enctype="multipart/form-data" class="mt-6 bg-white rounded-xl shadow p-6 space-y-4">
+      <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+      <div>
+        <label for="nama" class="block text-sm font-semibold mb-1">Nama produk</label>
+        <input type="text" id="nama" name="nama" required value="<%= edit ? produk.nama : '' %>" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus-visible">
+      </div>
+      <div>
+        <label for="kategori_id" class="block text-sm font-semibold mb-1">Kategori</label>
+        <select id="kategori_id" name="kategori_id" required class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-white focus-visible">
+          <option value="">— Pilih kategori —</option>
+          <% const kats = (typeof daftarKategori !== 'undefined' && daftarKategori) ? daftarKategori : []; %>
+          <% kats.forEach(function(k) { %>
+            <option value="<%= k.id %>" <%= (edit && String(produk.kategori_id) === String(k.id)) ? 'selected' : '' %>><%= k.namaBerjenjang || k.nama %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label for="harga" class="block text-sm font-semibold mb-1">Harga (Rp)</label>
+          <input type="number" id="harga" name="harga" required min="0" value="<%= edit ? produk.harga : '' %>" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus-visible">
+        </div>
+        <div>
+          <label for="stok" class="block text-sm font-semibold mb-1">Stok</label>
+          <input type="number" id="stok" name="stok" required min="0" value="<%= edit ? produk.stok : 0 %>" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus-visible">
+        </div>
+      </div>
+      <div>
+        <label for="bahan_bekas" class="block text-sm font-semibold mb-1">Bahan bekas yang dipakai</label>
+        <input type="text" id="bahan_bekas" name="bahan_bekas" value="<%= edit && produk.bahan_bekas ? produk.bahan_bekas : '' %>" placeholder="Contoh: botol PET, kardus" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus-visible">
+      </div>
+      <div>
+        <label for="deskripsi" class="block text-sm font-semibold mb-1">Deskripsi</label>
+        <textarea id="deskripsi" name="deskripsi" rows="4" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus-visible"><%= edit && produk.deskripsi ? produk.deskripsi : '' %></textarea>
+      </div>
+      <div>
+        <label for="foto" class="block text-sm font-semibold mb-1">Foto produk</label>
+        <% if (edit && produk.foto) { %><img src="<%= produk.foto %>" alt="Foto <%= produk.nama %>" class="w-32 h-32 object-cover rounded-lg mb-2"><% } %>
+        <input type="file" id="foto" name="foto" accept="image/*" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus-visible">
+        <p class="text-xs text-gray-500 mt-1">Format gambar (JPG/PNG), maksimal sesuai ketentuan server.</p>
+      </div>
+      <div class="flex gap-3">
+        <button type="submit" class="flex-1 bg-daun-600 hover:bg-daun-700 text-white font-semibold px-4 py-2.5 rounded-lg"><%= edit ? 'Simpan Perubahan' : 'Tambah Produk' %></button>
+        <a href="/warga/toko" class="px-4 py-2.5 rounded-lg border border-gray-300 font-semibold hover:bg-gray-50">Batal</a>
+      </div>
+    </form>
+  </main>
+
+  <%- include('../partials/footer') %>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('partials/head', { judul: typeof produk !== 'undefined' && produk ? produk.nama : 'Detail Produk', leaflet: false }) %>
+</head>
+<body class="bg-krem text-gray-800 font-sans min-h-screen flex flex-col">
+  <%- include('partials/header') %>
+
+  <main class="flex-1 max-w-6xl mx-auto px-4 py-8 w-full">
+    <% const p = (typeof produk !== 'undefined' && produk) ? produk : {}; %>
+    <% const crumb = (typeof breadcrumb !== 'undefined' && breadcrumb) ? breadcrumb : []; %>
+    <% if (crumb.length > 0) { %>
+      <nav aria-label="Jalur kategori" class="text-sm text-gray-600 mb-4">
+        <a href="/katalog" class="hover:underline text-daun-700">Katalog</a>
+        <% crumb.forEach(function(nama) { %> &nbsp;/&nbsp; <span><%= nama %></span><% }) %>
+      </nav>
+    <% } %>
+
+    <div class="grid gap-8 md:grid-cols-2">
+      <div>
+        <% if (p.foto) { %>
+          <img src="<%= p.foto %>" alt="Foto <%= p.nama %>" class="w-full rounded-xl shadow object-cover max-h-96">
+        <% } else { %>
+          <div class="w-full h-80 bg-daun-100 rounded-xl shadow flex items-center justify-center text-7xl" aria-hidden="true">♻️</div>
+        <% } %>
+      </div>
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-bold text-daun-800"><%= p.nama %></h1>
+        <p class="mt-2 text-3xl font-bold text-tanah-600">Rp <%= (p.harga || 0).toLocaleString('id-ID') %></p>
+        <p class="mt-2 text-sm">
+          Stok:
+          <% if ((p.stok || 0) > 0) { %><span class="font-semibold text-daun-700"><%= p.stok %> tersedia</span>
+          <% } else { %><span class="font-semibold text-red-700">Habis</span><% } %>
+        </p>
+        <% if (p.deskripsi) { %><p class="mt-4 text-gray-700 whitespace-pre-line"><%= p.deskripsi %></p><% } %>
+        <% if (p.bahan_bekas) { %>
+          <p class="mt-4 text-sm"><span class="font-semibold">Bahan bekas yang dipakai:</span> <%= p.bahan_bekas %></p>
+        <% } %>
+        <% if (p.nama_penjual) { %><p class="mt-2 text-sm"><span class="font-semibold">Penjual:</span> <%= p.nama_penjual %></p><% } %>
+        <% if (p.nama_kategori) { %><p class="mt-1 text-sm"><span class="font-semibold">Kategori:</span> <%= p.nama_kategori %></p><% } %>
+
+        <% if ((p.stok || 0) > 0) { %>
+          <form action="/keranjang/tambah" method="POST" class="mt-6 bg-white rounded-xl shadow p-4">
+            <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+            <input type="hidden" name="produk_id" value="<%= p.id %>">
+            <label for="jumlah" class="block text-sm font-semibold mb-1">Jumlah</label>
+            <div class="flex gap-3">
+              <input type="number" id="jumlah" name="jumlah" value="1" min="1" max="<%= p.stok %>" required class="w-24 border border-gray-300 rounded-lg px-3 py-2 focus-visible">
+              <button type="submit" class="flex-1 bg-daun-600 hover:bg-daun-700 text-white font-semibold px-4 py-2 rounded-lg">+ Tambah ke Keranjang</button>
+            </div>
+          </form>
+        <% } else { %>
+          <p class="mt-6 bg-white rounded-xl shadow p-4 text-gray-600">Produk ini sedang habis. Cek lagi nanti atau lihat produk lain di katalog.</p>
+        <% } %>
+      </div>
+    </div>
+
+    <% const dilihat = (typeof terakhirDilihat !== 'undefined' && terakhirDilihat) ? terakhirDilihat : []; %>
+    <% if (dilihat.length > 0) { %>
+      <section class="mt-10" aria-label="Terakhir dilihat">
+        <h2 class="text-xl font-bold text-daun-800">Terakhir Dilihat</h2>
+        <div class="mt-4 grid grid-cols-2 md:grid-cols-4 gap-4">
+          <% dilihat.forEach(function(item) { %>
+            <a href="/produk/<%= item.id %>" class="bg-white rounded-xl shadow p-4 hover:shadow-md block">
+              <p class="font-semibold text-daun-900"><%= item.nama %></p>
+              <p class="mt-1 font-bold text-tanah-600">Rp <%= (item.harga || 0).toLocaleString('id-ID') %></p>
+            </a>
+          <% }) %>
+        </div>
+      </section>
+    <% } %>
+  </main>
+
+  <%- include('partials/footer') %>
+</body>
+</html>

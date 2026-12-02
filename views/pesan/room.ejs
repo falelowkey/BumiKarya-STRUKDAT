@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('../partials/head', { judul: typeof judul !== 'undefined' ? judul : 'Chat', leaflet: false }) %>
+  <!-- Polling JS (revisi 3 butir 4): daftar pesan dimuat ulang berkala
+       lewat fetch ke /pesan/room/:id/pesan TANPA reload halaman, supaya
+       draf yang sedang diketik tidak hilang. -->
+</head>
+<body class="bg-krem text-gray-800 font-sans min-h-screen flex flex-col">
+  <%- include('../partials/header') %>
+
+  <main class="flex-1 max-w-3xl mx-auto px-4 py-6 w-full flex flex-col">
+    <div class="flex items-center gap-3">
+      <a href="/pesan" class="text-daun-700 font-semibold hover:underline shrink-0">&larr; Pesan</a>
+      <div class="min-w-0">
+        <h1 class="text-xl sm:text-2xl font-bold text-daun-800 truncate"><%= lawan.nama %></h1>
+        <p class="text-xs text-gray-500">
+          <%= lawan.role === 'admin' ? 'Admin BumiKarya' : (lawan.role === 'pengepul' ? 'Pengepul' : 'Pengguna BumiKarya') %>
+          &middot; diperbarui otomatis
+        </p>
+      </div>
+    </div>
+
+    <div id="daftar-pesan" class="mt-5 flex-1 bg-white rounded-xl shadow p-4 space-y-3">
+      <% const daftar = (typeof daftarPesan !== 'undefined' && daftarPesan) ? daftarPesan : []; %>
+      <% if (!daftar || daftar.length === 0) { %>
+        <p class="text-gray-500 text-sm text-center py-8">Belum ada pesan. Sapa <%= lawan.nama %> di bawah.</p>
+      <% } else { %>
+        <% daftar.forEach(function(p) { %>
+          <% const milikSaya = Number(p.pengirim_id) === Number(user.id); %>
+          <div class="flex <%= milikSaya ? 'justify-end' : 'justify-start' %>">
+            <div class="max-w-[80%] px-4 py-2.5 rounded-2xl text-sm leading-relaxed <%= milikSaya ? 'bg-daun-600 text-white rounded-br-md' : 'bg-daun-50 text-gray-800 border border-daun-100 rounded-bl-md' %>">
+              <% if (!milikSaya) { %><p class="text-xs font-semibold text-daun-700 mb-0.5"><%= p.nama_pengirim %></p><% } %>
+              <p class="whitespace-pre-wrap break-words"><%= p.isi %></p>
+              <p class="mt-1 text-[11px] <%= milikSaya ? 'text-daun-100' : 'text-gray-500' %> text-right"><%= p.created_at ? new Date(p.created_at).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '' %></p>
+            </div>
+          </div>
+        <% }) %>
+      <% } %>
+    </div>
+
+    <form action="/pesan/room/<%= room.id %>/kirim" method="POST" class="mt-4 flex gap-2">
+      <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+      <label for="isi-pesan" class="sr-only">Tulis pesan</label>
+      <input id="isi-pesan" name="isi" type="text" maxlength="1000" required autocomplete="off"
+        placeholder="Tulis pesan..."
+        class="flex-1 min-w-0 border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-daun-500">
+      <button type="submit" class="bg-daun-700 hover:bg-daun-800 text-white font-semibold px-5 py-2.5 rounded-lg shrink-0">Kirim</button>
+    </form>
+  </main>
+
+  <%- include('../partials/footer') %>
+  <script>
+    /* Polling pesan (revisi 3 butir 4): tiap 5 detik ambil daftar pesan
+       terbaru lewat JSON dan gambar ulang HANYA wadah pesan — input
+       ketikan tidak disentuh, jadi draf tidak hilang. */
+    (function () {
+      var wadah = document.getElementById('daftar-pesan');
+      if (!wadah) return;
+      var idSaya = <%= Number(user.id) %>;
+      var namaLawan = <%- JSON.stringify(lawan.nama) %>;
+      var jumlahTerakhir = <%= daftar.length %>;
+      function formatWaktu(iso) {
+        if (!iso) return '';
+        try {
+          return new Date(iso).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+        } catch (e) { return ''; }
+      }
+      function gambarPesan(daftarPesan) {
+        wadah.textContent = '';
+        if (!daftarPesan || daftarPesan.length === 0) {
+          var kosong = document.createElement('p');
+          kosong.className = 'text-gray-500 text-sm text-center py-8';
+          kosong.textContent = 'Belum ada pesan. Sapa ' + namaLawan + ' di bawah.';
+          wadah.appendChild(kosong);
+          return;
+        }
+        daftarPesan.forEach(function (p) {
+          var milikSaya = Number(p.pengirim_id) === Number(idSaya);
+          var baris = document.createElement('div');
+          baris.className = 'flex ' + (milikSaya ? 'justify-end' : 'justify-start');
+          var gelembung = document.createElement('div');
+          gelembung.className = 'max-w-[80%] px-4 py-2.5 rounded-2xl text-sm leading-relaxed ' +
+            (milikSaya ? 'bg-daun-600 text-white rounded-br-md' : 'bg-daun-50 text-gray-800 border border-daun-100 rounded-bl-md');
+          if (!milikSaya) {
+            var nama = document.createElement('p');
+            nama.className = 'text-xs font-semibold text-daun-700 mb-0.5';
+            nama.textContent = p.nama_pengirim || namaLawan;
+            gelembung.appendChild(nama);
+          }
+          var isi = document.createElement('p');
+          isi.className = 'whitespace-pre-wrap break-words';
+          isi.textContent = p.isi;
+          gelembung.appendChild(isi);
+          var waktu = document.createElement('p');
+          waktu.className = 'mt-1 text-[11px] ' + (milikSaya ? 'text-daun-100' : 'text-gray-500') + ' text-right';
+          waktu.textContent = formatWaktu(p.created_at);
+          gelembung.appendChild(waktu);
+          baris.appendChild(gelembung);
+          wadah.appendChild(baris);
+        });
+      }
+      function muatPesan() {
+        fetch('/pesan/room/<%= room.id %>/pesan', { headers: { 'Accept': 'application/json' } })
+          .then(function (res) { if (!res.ok) throw new Error('Gagal memuat pesan'); return res.json(); })
+          .then(function (data) {
+            var daftarPesan = (data && data.pesan) || [];
+            if (daftarPesan.length === jumlahTerakhir) return;
+            jumlahTerakhir = daftarPesan.length;
+            gambarPesan(daftarPesan);
+            window.scrollTo(0, document.body.scrollHeight);
+          })
+          .catch(function () { /* abaikan: dicoba lagi pada interval berikut */ });
+      }
+      setInterval(muatPesan, 5000);
+    })();
+  </script>
+</body>
+</html>

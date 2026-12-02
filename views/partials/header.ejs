@@ -1,0 +1,63 @@
+<% /* header.ejs — navbar + pesan kilat (flash).
+   Variabel: user (opsional, berisi nama & role: warga/pengepul/admin),
+   pesan (opsional, teks pesan kilat), csrfToken (opsional, untuk form keluar). */ %>
+<header class="bg-daun-700 text-white shadow-md sticky top-0 z-40">
+  <nav class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center gap-3" aria-label="Navigasi utama">
+    <a href="/" class="text-xl font-bold tracking-tight shrink-0">🌱 BumiKarya</a>
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-medium">
+      <a href="/" class="hover:underline">Beranda</a>
+      <a href="/katalog" class="hover:underline">Katalog</a>
+      <a href="/peta" class="hover:underline">Peta Pengepul</a>
+      <% if (typeof user !== 'undefined' && user) { %>
+        <% if (user.role === 'pengepul') { %>
+          <a href="/pengepul/dasbor" class="hover:underline">Dasbor Pengepul</a>
+          <a href="/pengepul/harga" class="hover:underline">Harga Saya</a>
+        <% } else if (user.role === 'admin') { %>
+          <a href="/admin/dasbor" class="hover:underline">Admin</a>
+        <% } else { %>
+          <a href="/warga/dasbor" class="hover:underline">Dasbor</a>
+          <a href="/keranjang" class="hover:underline">Keranjang</a>
+          <a href="/warga/poin" class="hover:underline">Poin Saya</a>
+          <a href="/warga/toko" class="hover:underline">Toko Saya</a>
+          <a href="/warga/setoran" class="hover:underline">Setoran Saya</a>
+        <% } %>
+      <% } %>
+    </div>
+    <div class="ml-auto flex items-center gap-3 text-sm">
+      <% if (typeof user !== 'undefined' && user) { %>
+        <a href="/pesan" class="relative inline-flex items-center gap-1 hover:underline font-semibold">💬 Pesan
+          <% const jumlahPesan = (typeof pesanBelumDibaca !== 'undefined' && pesanBelumDibaca) ? Number(pesanBelumDibaca) : 0; %>
+          <% if (jumlahPesan > 0) { %>
+            <span class="min-w-[1.25rem] h-5 px-1 rounded-full bg-tanah-500 text-white text-xs font-bold flex items-center justify-center"><%= jumlahPesan > 99 ? '99+' : jumlahPesan %></span>
+          <% } %>
+        </a>
+        <a href="/notifikasi" class="relative inline-flex items-center p-1.5 rounded-lg hover:bg-daun-600" aria-label="Notifikasi">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          <% const jumlahNotif = (typeof notifBelumDibaca !== 'undefined' && notifBelumDibaca) ? Number(notifBelumDibaca) : 0; %>
+          <% if (jumlahNotif > 0) { %>
+            <span class="absolute -top-1 -right-1 min-w-[1.25rem] h-5 px-1 rounded-full bg-tanah-500 text-white text-xs font-bold flex items-center justify-center"><%= jumlahNotif > 99 ? '99+' : jumlahNotif %></span>
+          <% } %>
+        </a>
+        <a href="/profil" class="hidden sm:inline hover:underline">Halo, <strong><%= user.nama %></strong></a>
+        <form action="/logout" method="POST" class="inline">
+          <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+          <button type="submit" class="bg-white text-daun-800 font-semibold px-3 py-1.5 rounded-lg hover:bg-daun-100">Keluar</button>
+        </form>
+      <% } else { %>
+        <a href="/login" class="hover:underline font-semibold">Masuk</a>
+        <a href="/register" class="bg-tanah-500 hover:bg-tanah-600 text-white font-semibold px-3 py-1.5 rounded-lg">Daftar</a>
+      <% } %>
+    </div>
+  </nav>
+</header>
+
+<% if (typeof pesan !== 'undefined' && pesan) { %>
+  <div class="max-w-6xl mx-auto px-4 mt-4" role="status">
+    <p class="bg-daun-100 border border-daun-300 text-daun-900 px-4 py-3 rounded-lg"><%= pesan %></p>
+  </div>
+<% } %>
+<% if (typeof error !== 'undefined' && error) { %>
+  <div class="max-w-6xl mx-auto px-4 mt-4" role="alert">
+    <p class="bg-red-50 border border-red-300 text-red-800 px-4 py-3 rounded-lg"><%= error %></p>
+  </div>
+<% } %>

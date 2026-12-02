@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('../partials/head', { judul: typeof judul !== 'undefined' ? judul : 'Daftar sebagai Pengepul', leaflet: true }) %>
+</head>
+<body class="bg-krem text-gray-800 font-sans min-h-screen flex flex-col">
+  <%- include('../partials/header') %>
+
+  <main class="flex-1 max-w-2xl mx-auto px-4 py-8 w-full">
+    <h1 class="text-2xl sm:text-3xl font-bold text-daun-800">Daftar sebagai Pengepul</h1>
+    <p class="mt-1 text-gray-600">Isi data usahamu di bawah ini. Setelah admin memverifikasi, usahamu akan muncul di peta pengepul dan warga bisa mengirim pesan atau menyetorkan barang bekas ke kamu.</p>
+
+    <% const sudahDaftar = (typeof pengepulSaya !== 'undefined' && pengepulSaya) ? pengepulSaya : null; %>
+    <% if (sudahDaftar) { %>
+      <div class="mt-6 bg-white rounded-xl shadow p-6">
+        <p class="font-bold text-daun-900"><%= sudahDaftar.nama_usaha %></p>
+        <p class="mt-1 text-sm text-gray-700"><%= sudahDaftar.alamat %></p>
+        <p class="mt-2 text-sm">
+          Status:
+          <% if (sudahDaftar.terverifikasi) { %>
+            <span class="font-semibold text-green-700">Sudah diverifikasi — usahamu tampil di peta.</span>
+          <% } else { %>
+            <span class="font-semibold text-amber-700">Menunggu verifikasi admin.</span>
+          <% } %>
+        </p>
+        <p class="mt-4"><a href="/peta" class="text-daun-700 font-semibold hover:underline">← Kembali ke peta</a></p>
+      </div>
+    <% } else { %>
+      <% const pesanGalat = (typeof galat !== 'undefined' && galat) ? galat : null; %>
+      <% const isi = (typeof nilai !== 'undefined' && nilai) ? nilai : {}; %>
+      <% if (pesanGalat) { %>
+        <p class="mt-6 bg-red-50 border border-red-300 text-red-800 px-4 py-3 rounded-lg" role="alert"><%= pesanGalat %></p>
+      <% } %>
+
+      <form action="/pengepul/daftar" method="POST" class="mt-6 bg-white rounded-xl shadow p-6 space-y-4">
+        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+        <div>
+          <label for="nama_usaha" class="block text-sm font-semibold mb-1">Nama usaha</label>
+          <input type="text" id="nama_usaha" name="nama_usaha" required maxlength="120" placeholder="Contoh: Bank Sampah Ketintang" value="<%= isi.nama_usaha || '' %>" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus-visible">
+        </div>
+        <div>
+          <label for="no_wa" class="block text-sm font-semibold mb-1">Nomor HP (WhatsApp)</label>
+          <input type="tel" id="no_wa" name="no_wa" required maxlength="20" placeholder="Contoh: 081234567890" value="<%= isi.no_wa || '' %>" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus-visible">
+        </div>
+        <div class="relative">
+          <label for="alamat" class="block text-sm font-semibold mb-1">Alamat usaha</label>
+          <input type="text" id="alamat" name="alamat" required autocomplete="off" placeholder="Ketik alamat, lalu pilih dari daftar saran…" value="<%= isi.alamat || '' %>" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus-visible">
+          <div id="saran-alamat" class="hidden absolute z-[600] left-0 right-0 mt-1 bg-white border border-gray-300 rounded-lg shadow max-h-56 overflow-y-auto"></div>
+          <p class="mt-1 text-xs text-gray-500">Alamat terisi otomatis dari pencarian — pilih salah satu saran agar titik lokasi terisi.</p>
+        </div>
+        <div>
+          <label for="jam_buka" class="block text-sm font-semibold mb-1">Jam buka <span class="font-normal text-gray-500">(opsional)</span></label>
+          <input type="text" id="jam_buka" name="jam_buka" maxlength="100" placeholder="Contoh: 08.00-17.00" value="<%= isi.jam_buka || '' %>" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus-visible">
+        </div>
+
+        <div>
+          <p class="block text-sm font-semibold mb-1">Titik lokasi di peta</p>
+          <div id="peta-mini" class="w-full rounded-xl shadow" style="height: 260px;" aria-label="Pratinjau lokasi usaha"></div>
+          <p id="info-lokasi" class="mt-2 text-sm text-gray-600" role="status">Pilih alamat dari daftar saran, atau klik peta untuk menandai titik usahamu.</p>
+        </div>
+
+        <input type="hidden" id="lat" name="lat" value="<%= isi.lat || '' %>">
+        <input type="hidden" id="lng" name="lng" value="<%= isi.lng || '' %>">
+
+        <button type="submit" class="w-full bg-daun-600 hover:bg-daun-700 text-white font-semibold px-4 py-2.5 rounded-lg">Kirim Pendaftaran</button>
+        <p class="text-xs text-gray-500 text-center">Pendaftaranmu berstatus menunggu verifikasi. Akunmu tetap seperti sekarang (tetap bisa berjualan di Toko Saya) sampai admin memverifikasi.</p>
+      </form>
+    <% } %>
+  </main>
+
+  <%- include('../partials/footer') %>
+  <script src="/js/daftar-pengepul.js"></script>
+</body>
+</html>

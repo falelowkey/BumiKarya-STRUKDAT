@@ -1,0 +1,30 @@
+<% /* head.ejs — <head> bersama untuk semua halaman BumiKarya.
+   Variabel: judul (string), leaflet (boolean, opsional — true bila halaman memakai peta). */ %>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title><%= typeof judul !== 'undefined' && judul ? judul + ' — BumiKarya' : 'BumiKarya — Dari barang bekas, jadi karya dan poin.' %></title>
+<meta name="description" content="BumiKarya — bank sampah digital di Ketintang, Surabaya. Jual beli barang bekas, kerajinan daur ulang, dan poin reward.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  /* Konfigurasi warna hijau-tanah untuk Tailwind CDN */
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          daun: { 50:'#f2f7f0',100:'#e0edda',200:'#c2dbb6',300:'#9cc48a',400:'#74a95e',500:'#558c41',600:'#3f7031',700:'#335928',800:'#2b4723',900:'#243b1f' },
+          tanah: { 50:'#faf7f2',100:'#f0e8d8',200:'#e0d0ae',300:'#cbb282',400:'#b8935a',500:'#a67c44',600:'#8a6536',700:'#6f4f2c',800:'#5c4126',900:'#4d3722' },
+          krem: '#faf7f0'
+        },
+        fontFamily: { sans: ['Inter','system-ui','-apple-system','Segoe UI','Roboto','sans-serif'] }
+      }
+    }
+  };
+</script>
+<% if (typeof leaflet !== 'undefined' && leaflet) { %>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<% } %>
+<link rel="stylesheet" href="/css/style.css">

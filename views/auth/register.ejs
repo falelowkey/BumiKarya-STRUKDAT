@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('../partials/head', { judul: typeof judul !== 'undefined' ? judul : 'Daftar', leaflet: false }) %>
+</head>
+<body class="bg-krem text-gray-800 font-sans min-h-screen flex flex-col">
+  <%- include('../partials/header') %>
+
+  <main class="flex-1 max-w-md mx-auto px-4 py-12 w-full">
+    <div class="bg-white rounded-xl shadow p-6 sm:p-8">
+      <h1 class="text-2xl font-bold text-daun-800 text-center">Daftar Akun BumiKarya</h1>
+      <p class="mt-1 text-sm text-gray-600 text-center">Satu akun bisa menjual, membeli, dan menyetor barang bekas. Sudah punya akun? <a href="/login" class="text-daun-700 font-semibold hover:underline">Masuk di sini</a></p>
+
+      <% if (typeof error !== 'undefined' && error) { %>
+        <p class="mt-4 bg-red-50 border border-red-300 text-red-800 px-4 py-3 rounded-lg" role="alert"><%= error %></p>
+      <% } %>
+
+      <form action="/register" method="POST" class="mt-6 space-y-4">
+        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+        <div>
+          <label for="nama" class="block text-sm font-semibold mb-1">Nama lengkap</label>
+          <input type="text" id="nama" name="nama" required autocomplete="name" value="<%= typeof form !== 'undefined' && form.nama ? form.nama : '' %>" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus-visible">
+        </div>
+        <div>
+          <label for="email" class="block text-sm font-semibold mb-1">Email</label>
+          <input type="email" id="email" name="email" required autocomplete="email" value="<%= typeof form !== 'undefined' && form.email ? form.email : '' %>" placeholder="nama@email.com" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus-visible">
+        </div>
+        <div>
+          <label for="password" class="block text-sm font-semibold mb-1">Kata sandi</label>
+          <input type="password" id="password" name="password" required minlength="6" autocomplete="new-password" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus-visible">
+          <p class="text-xs text-gray-500 mt-1">Minimal 6 karakter.</p>
+        </div>
+        <div>
+          <label for="no_wa" class="block text-sm font-semibold mb-1">Nomor WhatsApp</label>
+          <input type="tel" id="no_wa" name="no_wa" autocomplete="tel" value="<%= typeof form !== 'undefined' && form.no_wa ? form.no_wa : '' %>" placeholder="Contoh: 081234567890" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus-visible">
+        </div>
+        <div>
+          <label for="alamat" class="block text-sm font-semibold mb-1">Alamat</label>
+          <textarea id="alamat" name="alamat" rows="3" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus-visible"><%= typeof form !== 'undefined' && form.alamat ? form.alamat : '' %></textarea>
+        </div>
+        <button type="submit" class="w-full bg-daun-600 hover:bg-daun-700 text-white font-semibold px-4 py-2.5 rounded-lg">Buat Akun</button>
+      </form>
+    </div>
+  </main>
+
+  <%- include('../partials/footer') %>
+</body>
+</html>

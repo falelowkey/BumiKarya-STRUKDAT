@@ -1,0 +1,42 @@
+/* style.css — CSS tambahan BumiKarya (di luar utilitas Tailwind).
+   Nuansa hijau-tanah, mobile-first, aksesibel. */
+
+/* Font Inter (self-hosted, subset latin) — satu-satunya font aplikasi. */
+
+/* Fokus keyboard yang jelas (aksesibilitas). */
+:focus-visible {
+  outline: 3px solid #558c41;
+  outline-offset: 2px;
+}
+
+/* Peta Leaflet: pastikan tampil penuh dan tidak terpotong. */
+#peta, #peta-admin {
+  z-index: 0;
+  background: #e0edda;
+}
+
+/* Pohon kategori admin: indentasi bertingkat. */
+.kategori-pohon ul {
+  list-style: disc;
+  margin-left: 1.5rem;
+  margin-top: 0.25rem;
+}
+.kategori-pohon li {
+  margin-top: 0.25rem;
+  line-height: 1.5;
+}
+
+/* Gambar produk: potong rapi tanpa merusak rasio. */
+img {
+  max-width: 100%;
+}
+
+/* Tabel di layar kecil: izinkan geser horizontal lewat pembungkus overflow-x-auto. */
+table {
+  border-collapse: collapse;
+}
+
+/* Tautan di dalam konten agar mudah dibedakan. */
+a {
+  text-underline-offset: 2px;
+}

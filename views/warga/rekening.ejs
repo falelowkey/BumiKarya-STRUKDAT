@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('../partials/head', { judul: typeof judul !== 'undefined' ? judul : 'Rekening Pencairan', leaflet: false }) %>
+</head>
+<body class="bg-krem text-gray-800 font-sans min-h-screen flex flex-col">
+  <%- include('../partials/header') %>
+
+  <main class="flex-1 max-w-2xl mx-auto px-4 py-8 w-full">
+    <h1 class="text-2xl sm:text-3xl font-bold text-daun-800">Rekening Pencairan</h1>
+    <p class="mt-1 text-gray-600">Dana penjualanmu dicairkan admin ke rekening ini setelah pesanan selesai. Hanya kamu dan admin yang bisa melihatnya.</p>
+
+    <% const rek = (typeof rekening !== 'undefined' && rekening) ? rekening : null; %>
+    <form action="/toko/rekening" method="POST" class="mt-6 bg-white rounded-xl shadow p-6 space-y-4">
+      <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+      <div>
+        <label for="nama_bank" class="block text-sm font-semibold mb-1">Nama bank</label>
+        <input type="text" id="nama_bank" name="nama_bank" required maxlength="50" value="<%= rek ? rek.nama_bank : '' %>" placeholder="Contoh: BCA" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus-visible">
+      </div>
+      <div>
+        <label for="no_rekening" class="block text-sm font-semibold mb-1">Nomor rekening</label>
+        <input type="text" id="no_rekening" name="no_rekening" required maxlength="30" value="<%= rek ? rek.no_rekening : '' %>" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus-visible">
+      </div>
+      <div>
+        <label for="atas_nama" class="block text-sm font-semibold mb-1">Atas nama</label>
+        <input type="text" id="atas_nama" name="atas_nama" required maxlength="100" value="<%= rek ? rek.atas_nama : '' %>" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus-visible">
+      </div>
+      <div class="flex gap-3">
+        <button type="submit" class="flex-1 bg-daun-600 hover:bg-daun-700 text-white font-semibold px-4 py-2.5 rounded-lg">Simpan Rekening</button>
+        <a href="/toko" class="px-4 py-2.5 rounded-lg border border-gray-300 font-semibold hover:bg-gray-50">Kembali ke Toko</a>
+      </div>
+    </form>
+  </main>
+
+  <%- include('../partials/footer') %>
+</body>
+</html>

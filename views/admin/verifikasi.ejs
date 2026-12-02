@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('../partials/head', { judul: typeof judul !== 'undefined' ? judul : 'Verifikasi Pembayaran', leaflet: false }) %>
+</head>
+<body class="bg-krem text-gray-800 font-sans min-h-screen flex flex-col">
+  <%- include('../partials/header') %>
+
+  <main class="flex-1 max-w-4xl mx-auto px-4 py-8 w-full">
+    <h1 class="text-2xl sm:text-3xl font-bold text-daun-800">Verifikasi Pembayaran</h1>
+    <%- include('../partials/nav-admin') %>
+
+    <% const daftar = (typeof menunggu !== 'undefined' && menunggu) ? menunggu : []; %>
+    <h2 class="mt-6 text-lg font-bold text-daun-900">Menunggu verifikasi (<%= daftar.length %>)</h2>
+    <% if (daftar.length === 0) { %>
+      <p class="mt-3 bg-white rounded-xl shadow p-6 text-gray-600">Tidak ada pembayaran yang menunggu verifikasi.</p>
+    <% } else { %>
+      <ul class="mt-3 space-y-4">
+        <% daftar.forEach(function(pb) { %>
+          <li class="bg-white rounded-xl shadow p-5">
+            <p class="font-bold text-daun-900">Pembayaran <%= pb.kode_bayar %></p>
+            <p class="text-sm text-gray-600">Pembeli: <strong><%= pb.nama_pembeli %></strong> · Diajukan: <%= pb.created_at ? new Date(pb.created_at).toLocaleString('id-ID') : '' %></p>
+            <p class="mt-2 text-sm">Total yang harus dibayar: <strong class="text-tanah-600 text-lg">Rp <%= (pb.total_tagihan || 0).toLocaleString('id-ID') %></strong></p>
+            <% if (pb.potongan_poin_rupiah) { %><p class="text-sm">Potongan poin: Rp <%= (pb.potongan_poin_rupiah || 0).toLocaleString('id-ID') %></p><% } %>
+            <% if (pb.pesanan && pb.pesanan.length > 0) { %>
+              <ul class="mt-2 text-sm text-gray-700 list-disc list-inside">
+                <% pb.pesanan.forEach(function(p) { %><li>Pesanan #<%= p.id %> — <%= p.nama_penjual || '' %> · Rp <%= (p.total_bayar || 0).toLocaleString('id-ID') %></li><% }) %>
+              </ul>
+            <% } %>
+            <% if (pb.bukti_bayar) { %>
+              <p class="text-sm font-semibold mt-3">Bukti bayar:</p>
+              <img src="<%= pb.bukti_bayar %>" alt="Bukti bayar <%= pb.kode_bayar %>" class="mt-2 max-w-sm rounded-lg border">
+            <% } else { %>
+              <p class="text-sm text-gray-500 mt-3">Belum ada bukti bayar.</p>
+            <% } %>
+            <form action="/admin/pembayaran/<%= pb.id %>/verifikasi" method="POST" class="mt-4 space-y-2">
+              <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+              <div>
+                <label class="block text-sm font-semibold mb-1" for="alasan-<%= pb.id %>">Alasan (wajib bila menolak)</label>
+                <input type="text" id="alasan-<%= pb.id %>" name="alasan" placeholder="Alasan penolakan" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+              </div>
+              <div class="flex gap-2">
+                <button type="submit" name="keputusan" value="terima" class="bg-daun-600 hover:bg-daun-700 text-white font-semibold px-4 py-2 rounded-lg">Terima</button>
+                <button type="submit" name="keputusan" value="tolak" class="bg-red-600 hover:bg-red-700 text-white font-semibold px-4 py-2 rounded-lg">Tolak</button>
+              </div>
+            </form>
+          </li>
+        <% }) %>
+      </ul>
+    <% } %>
+
+    <% const riw = (typeof riwayat !== 'undefined' && riwayat) ? riwayat : []; %>
+    <h2 class="mt-8 text-lg font-bold text-daun-900">Riwayat singkat</h2>
+    <% if (riw.length === 0) { %>
+      <p class="mt-3 bg-white rounded-xl shadow p-6 text-gray-600">Belum ada riwayat pembayaran.</p>
+    <% } else { %>
+      <ul class="mt-3 space-y-2">
+        <% riw.forEach(function(pb) { %>
+          <li class="bg-white rounded-xl shadow p-4 text-sm flex flex-wrap justify-between gap-2">
+            <span><strong><%= pb.kode_bayar %></strong> — <%= pb.nama_pembeli %> · Rp <%= (pb.total_tagihan || 0).toLocaleString('id-ID') %></span>
+            <span class="font-semibold"><%= (typeof labelStatusPembayaran === 'function' ? labelStatusPembayaran(pb.status) : pb.status) %></span>
+          </li>
+        <% }) %>
+      </ul>
+    <% } %>
+  </main>
+
+  <%- include('../partials/footer') %>
+</body>
+</html>

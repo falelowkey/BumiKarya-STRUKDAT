@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('../partials/head', { judul: typeof judul !== 'undefined' ? judul : 'Checkout', leaflet: false }) %>
+</head>
+<body class="bg-krem text-gray-800 font-sans min-h-screen flex flex-col">
+  <%- include('../partials/header') %>
+
+  <main class="flex-1 max-w-4xl mx-auto px-4 py-8 w-full">
+    <h1 class="text-2xl sm:text-3xl font-bold text-daun-800">Checkout</h1>
+
+    <% const daftarItem = (typeof keranjang !== 'undefined' && keranjang) ? keranjang : ((typeof items !== 'undefined' && items) ? items : []); %>
+    <% const subtotal = (typeof totalHarga !== 'undefined' ? totalHarga : daftarItem.reduce(function(s, i) { return s + (i.harga || 0) * (i.jumlah || 1); }, 0)); %>
+    <% const saldo = (typeof saldoPoin !== 'undefined' && saldoPoin !== null ? saldoPoin : 0); %>
+    <% const nilaiPoin = (typeof nilaiPoinRupiah !== 'undefined' ? nilaiPoinRupiah : 100); %>
+    <% const maksPoin = Math.floor(Math.min(saldo, Math.floor(subtotal * 0.5 / nilaiPoin))); %>
+
+    <section class="mt-6 bg-white rounded-xl shadow p-5" aria-label="Ringkasan belanja">
+      <h2 class="font-bold text-daun-900">Ringkasan Belanja</h2>
+      <ul class="mt-3 space-y-2">
+        <% daftarItem.forEach(function(item) { %>
+          <li class="flex justify-between text-sm"><span><%= item.nama %> × <%= item.jumlah %></span><span>Rp <%= ((item.harga || 0) * (item.jumlah || 1)).toLocaleString('id-ID') %></span></li>
+        <% }) %>
+      </ul>
+      <p class="mt-3 pt-3 border-t flex justify-between font-bold"><span>Subtotal</span><span>Rp <%= subtotal.toLocaleString('id-ID') %></span></p>
+    </section>
+
+    <form action="/checkout" method="POST" class="mt-6 bg-white rounded-xl shadow p-5 space-y-5">
+      <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+
+      <fieldset>
+        <legend class="font-bold text-daun-900">Pakai Poin</legend>
+        <p class="text-sm text-gray-600 mt-1">Saldo poinmu: <strong><%= saldo.toLocaleString('id-ID') %> poin</strong> (1 poin = Rp <%= nilaiPoin.toLocaleString('id-ID') %>). Potongan maksimal 50% dari total belanja, yaitu maksimal <strong><%= maksPoin.toLocaleString('id-ID') %> poin</strong>.</p>
+        <label for="poinDipakai" class="block text-sm font-semibold mt-3 mb-1">Jumlah poin yang dipakai</label>
+        <input type="number" id="poinDipakai" name="poinDipakai" value="0" min="0" max="<%= maksPoin %>" class="w-40 border border-gray-300 rounded-lg px-3 py-2 focus-visible">
+        <p class="text-xs text-gray-500 mt-1">Potongan poin: <span id="info-potongan">Rp 0</span></p>
+      </fieldset>
+
+      <fieldset>
+        <legend class="font-bold text-daun-900">Kode Voucher (opsional)</legend>
+        <p class="text-sm text-gray-600 mt-1">Satu voucher bernilai <strong>Rp1.000</strong>. Total potongan (poin + voucher) maksimal 50% dari total belanja.</p>
+        <% const daftarVoucherCheckout = (typeof voucherAktif !== 'undefined' && voucherAktif) ? voucherAktif : []; %>
+        <% if (daftarVoucherCheckout.length > 0) { %>
+          <label for="kode_voucher" class="block text-sm font-semibold mt-3 mb-1">Pilih voucher milikmu</label>
+          <select id="kode_voucher" name="kode_voucher" class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-white focus-visible">
+            <option value="">— Tidak pakai voucher —</option>
+            <% daftarVoucherCheckout.forEach(function(v) { %>
+              <option value="<%= v.kode %>"><%= v.kode %> — Rp <%= (v.nilai || 1000).toLocaleString('id-ID') %></option>
+            <% }) %>
+          </select>
+        <% } else { %>
+          <label for="kode_voucher" class="block text-sm font-semibold mt-3 mb-1">Kode voucher</label>
+          <input type="text" id="kode_voucher" name="kode_voucher" placeholder="Contoh: BKM-XXXXXX" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus-visible">
+          <p class="text-xs text-gray-500 mt-1">Kamu belum punya voucher aktif. Tukar 1000 poin menjadi voucher di <a href="/warga/poin" class="text-daun-700 font-semibold hover:underline">Poin Saya</a>.</p>
+        <% } %>
+        <p class="text-xs text-gray-500 mt-1">Potongan voucher: <span id="info-voucher">Rp 0</span></p>
+      </fieldset>
+
+      <div>
+        <label for="alamat_kirim" class="block text-sm font-semibold mb-1">Alamat kirim</label>
+        <textarea id="alamat_kirim" name="alamat_kirim" rows="3" required class="w-full border border-gray-300 rounded-lg px-3 py-2 focus-visible"><%= (typeof user !== 'undefined' && user && user.alamat) ? user.alamat : '' %></textarea>
+      </div>
+
+      <p class="text-lg">Total bayar: <strong id="total-bayar" class="text-tanah-600">Rp <%= subtotal.toLocaleString('id-ID') %></strong></p>
+      <p class="bg-amber-50 border border-amber-300 text-amber-900 px-4 py-3 rounded-lg text-sm">Mode Simulasi: pembayaran dilakukan manual ke rekening admin dan diverifikasi admin (bukan payment gateway). Setelah checkout, kamu diarahkan ke halaman instruksi bayar.</p>
+      <button type="submit" class="w-full bg-daun-600 hover:bg-daun-700 text-white font-semibold px-4 py-3 rounded-xl">Bayar / Buat Pesanan</button>
+      <p class="text-xs text-gray-500 text-center">Dengan membuat pesanan, kamu menyetujui pesanan diproses oleh penjual.</p>
+    </form>
+  </main>
+
+  <%- include('../partials/footer') %>
+  <script>
+    /* Hitung potongan poin + voucher di sisi klien (server tetap memvalidasi).
+       Total potongan dibatasi 50% subtotal; voucher (Rp1.000) dihitung dulu. */
+    (function () {
+      var input = document.getElementById('poinDipakai');
+      var info = document.getElementById('info-potongan');
+      var infoVoucher = document.getElementById('info-voucher');
+      var voucherInput = document.getElementById('kode_voucher');
+      var totalEl = document.getElementById('total-bayar');
+      var subtotal = <%= subtotal %>;
+      var nilai = <%= nilaiPoin %>;
+      var maksPotongan = Math.floor(subtotal * 0.5);
+      function hitung() {
+        var pakaiVoucher = voucherInput && voucherInput.value ? 1000 : 0;
+        var potonganVoucher = Math.min(pakaiVoucher, maksPotongan);
+        var poin = Math.max(0, parseInt(input.value, 10) || 0);
+        var potonganPoin = Math.min(poin * nilai, Math.max(0, maksPotongan - potonganVoucher));
+        info.textContent = 'Rp ' + potonganPoin.toLocaleString('id-ID');
+        if (infoVoucher) infoVoucher.textContent = 'Rp ' + potonganVoucher.toLocaleString('id-ID');
+        totalEl.textContent = 'Rp ' + (subtotal - potonganPoin - potonganVoucher).toLocaleString('id-ID');
+      }
+      input.addEventListener('input', hitung);
+      if (voucherInput) voucherInput.addEventListener('change', hitung);
+      hitung();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('../partials/head', { judul: typeof judul !== 'undefined' ? judul : 'Verifikasi Pengepul', leaflet: false }) %>
+</head>
+<body class="bg-krem text-gray-800 font-sans min-h-screen flex flex-col">
+  <%- include('../partials/header') %>
+
+  <main class="flex-1 max-w-6xl mx-auto px-4 py-8 w-full">
+    <h1 class="text-2xl sm:text-3xl font-bold text-daun-800">Verifikasi Pengepul</h1>
+    <p class="mt-1 text-gray-600">Periksa data pengepul sebelum ditampilkan di peta publik. Pastikan nama, alamat, dan koordinat sudah dicek ke lapangan.</p>
+
+    <% const daftar = (typeof pengepul !== 'undefined' && pengepul) ? pengepul : ((typeof daftarPengepul !== 'undefined' && daftarPengepul) ? daftarPengepul : []); %>
+    <% if (daftar.length === 0) { %>
+      <p class="mt-6 bg-white rounded-xl shadow p-6 text-gray-600">Belum ada pengepul terdaftar.</p>
+    <% } else { %>
+      <div class="mt-6 bg-white rounded-xl shadow overflow-x-auto">
+        <table class="w-full text-sm min-w-[40rem]">
+          <thead>
+            <tr class="bg-daun-50 text-left">
+              <th class="px-4 py-3">Nama Usaha</th>
+              <th class="px-4 py-3">Alamat</th>
+              <th class="px-4 py-3">WhatsApp</th>
+              <th class="px-4 py-3">Status</th>
+              <th class="px-4 py-3">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% daftar.forEach(function(pg) { %>
+              <tr class="border-t">
+                <td class="px-4 py-3 font-medium"><%= pg.nama_usaha || pg.nama %></td>
+                <td class="px-4 py-3"><%= pg.alamat %></td>
+                <td class="px-4 py-3"><%= pg.no_wa || '—' %></td>
+                <td class="px-4 py-3"><%= pg.terverifikasi ? 'Terverifikasi' : 'Belum terverifikasi' %></td>
+                <td class="px-4 py-3">
+                  <% if (!pg.terverifikasi) { %>
+                    <form action="/admin/pengepul/<%= pg.id %>/verifikasi" method="POST">
+                      <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                      <button type="submit" class="bg-daun-600 hover:bg-daun-700 text-white font-semibold px-4 py-2 rounded-lg">Verifikasi</button>
+                    </form>
+                  <% } else { %>
+                    <span class="text-daun-700 font-semibold">✓ Terverifikasi</span>
+                  <% } %>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </main>
+
+  <%- include('../partials/footer') %>
+</body>
+</html>

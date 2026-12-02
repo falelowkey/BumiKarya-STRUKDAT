@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('../partials/head', { judul: typeof judul !== 'undefined' ? judul : 'Poin Saya', leaflet: false }) %>
+</head>
+<body class="bg-krem text-gray-800 font-sans min-h-screen flex flex-col">
+  <%- include('../partials/header') %>
+
+  <main class="flex-1 max-w-4xl mx-auto px-4 py-8 w-full">
+    <h1 class="text-2xl sm:text-3xl font-bold text-daun-800">Poin Saya</h1>
+
+    <div class="mt-6 bg-daun-700 text-white rounded-xl shadow p-6 text-center">
+      <p class="text-sm text-daun-100">Saldo poinmu saat ini</p>
+      <p class="mt-1 text-5xl font-bold"><%= (typeof saldoPoin !== 'undefined' && saldoPoin !== null ? saldoPoin : ((typeof user !== 'undefined' && user) ? user.saldo_poin : 0)).toLocaleString('id-ID') %> <span class="text-2xl">poin</span></p>
+      <p class="mt-2 text-sm text-daun-100">1 poin = Rp100 potongan belanja (maksimal 50% dari total belanja). Poin didapat dari setor barang bekas dan belanja kerajinan yang sudah selesai.</p>
+    </div>
+
+    <!-- Klaim Harian (Revisi 2, Pengguna 10): hari ke-1 = 5 poin, bertambah
+         5 poin tiap hari, setelah hari ke-7 kembali ke 5 poin. -->
+    <section class="mt-6 bg-white rounded-xl shadow p-6" aria-label="Klaim harian">
+      <h2 class="text-xl font-bold text-daun-800">Klaim Harian</h2>
+      <% const klaim = (typeof statusKlaim !== 'undefined' && statusKlaim) ? statusKlaim : null; %>
+      <% const klaimGagal = (typeof kesalahanKlaim !== 'undefined' && kesalahanKlaim); %>
+      <% if (klaimGagal) { %>
+        <p class="mt-2 text-sm text-red-700">Klaim harian sedang mengalami gangguan dan tidak bisa dimuat saat ini. Saldo poinmu tetap aman. Silakan muat ulang halaman ini; bila masih gagal, hubungi admin.</p>
+      <% } else if (!klaim) { %>
+        <p class="mt-2 text-sm text-gray-600">Klaim harian tidak bisa dimuat saat ini. Klaim poin setiap hari: hari pertama 5 poin, lalu bertambah 5 poin setiap harinya, dan kembali ke 5 poin setelah hari ketujuh.</p>
+      <% } else if (klaim.sudahKlaimHariIni) { %>
+        <p class="mt-2 text-sm text-gray-600">Sudah diklaim hari ini — kamu sudah mengambil poin harianmu. Kembali lagi besok untuk hari ke-<%= klaim.hariKe %> (<%= klaim.poin %> poin).</p>
+        <p class="mt-2"><span class="inline-block bg-daun-100 text-daun-900 text-sm font-semibold px-3 py-1.5 rounded-full">✓ Sudah diklaim hari ini</span></p>
+      <% } else { %>
+        <p class="mt-2 text-sm text-gray-600">Hari ini hari ke-<strong><%= klaim.hariKe %></strong>: klaim <strong><%= klaim.poin %> poin</strong> sekarang. Besok bertambah 5 poin lagi; setelah hari ketujuh kembali ke 5 poin.</p>
+        <form action="/poin/klaim-harian" method="POST" class="mt-3">
+          <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+          <button type="submit" class="bg-daun-600 hover:bg-daun-700 text-white font-semibold px-5 py-2.5 rounded-lg">Klaim <%= klaim.poin %> Poin Hari Ini</button>
+        </form>
+      <% } %>
+      <% const daftarKlaim = (typeof riwayatKlaim !== 'undefined' && riwayatKlaim) ? riwayatKlaim : []; %>
+      <% if (daftarKlaim.length > 0) { %>
+        <h3 class="mt-5 font-bold text-daun-900">Riwayat Klaim</h3>
+        <ul class="mt-2 space-y-1 text-sm">
+          <% daftarKlaim.forEach(function(k) { %>
+            <li class="flex justify-between border-t pt-1"><span><%= k.tanggal ? new Date(k.tanggal).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '—' %> — hari ke-<%= k.hari_ke %></span><span class="font-semibold text-daun-700">+<%= k.poin %> poin</span></li>
+          <% }) %>
+        </ul>
+      <% } %>
+    </section>
+
+    <!-- Voucher (Revisi 2, Pengguna 10): 1000 poin = 1 voucher Rp1000. -->
+    <section class="mt-6 bg-white rounded-xl shadow p-6" aria-label="Voucher">
+      <h2 class="text-xl font-bold text-daun-800">Voucher Saya</h2>
+      <p class="mt-1 text-sm text-gray-600">1000 poin = 1 voucher Rp1000. Voucher dipakai saat checkout sebagai potongan harga (total potongan poin + voucher maksimal 50% dari total belanja).</p>
+      <form action="/poin/tukar-voucher" method="POST" class="mt-3">
+        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+        <button type="submit" class="bg-tanah-500 hover:bg-tanah-600 text-white font-semibold px-5 py-2.5 rounded-lg">Tukar 1000 Poin</button>
+      </form>
+      <% const daftarVoucherSaya = (typeof voucherSaya !== 'undefined' && voucherSaya) ? voucherSaya : []; %>
+      <% if (daftarVoucherSaya.length === 0) { %>
+        <p class="mt-3 text-sm text-gray-600">Kamu belum punya voucher aktif.</p>
+      <% } else { %>
+        <ul class="mt-3 space-y-2">
+          <% daftarVoucherSaya.forEach(function(v) { %>
+            <li class="flex flex-wrap justify-between gap-2 bg-daun-50 border border-daun-200 rounded-lg px-4 py-3 text-sm">
+              <span><strong>Kode: <%= v.kode %></strong> — Rp <%= (v.nilai || 1000).toLocaleString('id-ID') %></span>
+              <span class="text-gray-600">Status: <%= v.status || 'aktif' %><% if (v.kedaluwarsa_at || v.berlaku_sampai) { %> · berlaku sampai <%= new Date(v.kedaluwarsa_at || v.berlaku_sampai).toLocaleDateString('id-ID') %><% } %></span>
+            </li>
+          <% }) %>
+        </ul>
+      <% } %>
+    </section>
+
+    <h2 class="mt-8 text-xl font-bold text-daun-800">Riwayat Poin</h2>
+    <% const riwayat = (typeof poinLedger !== 'undefined' && poinLedger) ? poinLedger : ((typeof riwayatPoin !== 'undefined' && riwayatPoin) ? riwayatPoin : []); %>
+    <% if (riwayat.length === 0) { %>
+      <p class="mt-4 bg-white rounded-xl shadow p-6 text-gray-600">Belum ada riwayat poin. Setor barang bekas atau belanja kerajinan untuk mulai mengumpulkan poin.</p>
+    <% } else { %>
+      <div class="mt-4 overflow-x-auto bg-white rounded-xl shadow">
+        <table class="w-full text-sm min-w-[34rem]">
+          <thead>
+            <tr class="bg-daun-50 text-left">
+              <th class="px-4 py-3">Tanggal</th>
+              <th class="px-4 py-3">Jenis</th>
+              <th class="px-4 py-3">Keterangan</th>
+              <th class="px-4 py-3 text-right">Jumlah</th>
+              <th class="px-4 py-3 text-right">Saldo Setelah</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% riwayat.forEach(function(r) { %>
+              <tr class="border-t">
+                <td class="px-4 py-3"><%= r.created_at ? new Date(r.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '—' %></td>
+                <td class="px-4 py-3"><%= r.jenis %></td>
+                <td class="px-4 py-3"><%= r.keterangan || '—' %></td>
+                <td class="px-4 py-3 text-right font-semibold <%= (r.jumlah || 0) >= 0 ? 'text-daun-700' : 'text-red-700' %>"><%= (r.jumlah || 0) >= 0 ? '+' : '' %><%= (r.jumlah || 0).toLocaleString('id-ID') %></td>
+                <td class="px-4 py-3 text-right"><%= (r.saldo_setelah || 0).toLocaleString('id-ID') %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </main>
+
+  <%- include('../partials/footer') %>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('../partials/head', { judul: typeof judul !== 'undefined' ? judul : 'Pengaturan Sistem', leaflet: false }) %>
+</head>
+<body class="bg-krem text-gray-800 font-sans min-h-screen flex flex-col">
+  <%- include('../partials/header') %>
+
+  <main class="flex-1 max-w-2xl mx-auto px-4 py-8 w-full">
+    <h1 class="text-2xl sm:text-3xl font-bold text-daun-800">Pengaturan Sistem</h1>
+    <%- include('../partials/nav-admin') %>
+    <p class="mt-4 text-gray-600">Aturan pembayaran lewat admin dan moderasi produk. Perubahan berlaku untuk transaksi berikutnya.</p>
+
+    <% const p = (typeof pengaturan !== 'undefined' && pengaturan) ? pengaturan : {}; %>
+    <form action="/admin/pengaturan-sistem" method="POST" class="mt-6 bg-white rounded-xl shadow p-6 space-y-4">
+      <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+      <div>
+        <label for="komisi_per_item" class="block text-sm font-semibold mb-1">Komisi admin per item terjual (Rp)</label>
+        <input type="number" id="komisi_per_item" name="komisi_per_item" min="0" required value="<%= typeof p.komisi_per_item !== 'undefined' ? p.komisi_per_item : 1000 %>" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus-visible">
+      </div>
+      <div>
+        <label for="batas_bayar_jam" class="block text-sm font-semibold mb-1">Batas waktu bayar (jam)</label>
+        <input type="number" id="batas_bayar_jam" name="batas_bayar_jam" min="1" required value="<%= typeof p.batas_bayar_jam !== 'undefined' ? p.batas_bayar_jam : 24 %>" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus-visible">
+      </div>
+      <div>
+        <label for="auto_selesai_hari" class="block text-sm font-semibold mb-1">Auto-selesai setelah dikirim (hari)</label>
+        <input type="number" id="auto_selesai_hari" name="auto_selesai_hari" min="1" required value="<%= typeof p.auto_selesai_hari !== 'undefined' ? p.auto_selesai_hari : 3 %>" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus-visible">
+      </div>
+      <div>
+        <label for="harga_minimum_tambahan" class="block text-sm font-semibold mb-1">Tambahan harga minimum produk (Rp, di atas komisi per item)</label>
+        <input type="number" id="harga_minimum_tambahan" name="harga_minimum_tambahan" min="0" required value="<%= typeof p.harga_minimum_tambahan !== 'undefined' ? p.harga_minimum_tambahan : 1000 %>" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus-visible">
+      </div>
+      <div class="border-t pt-4">
+        <p class="font-bold text-daun-900">Gambar produk yang diunggah penjual</p>
+        <div class="mt-3">
+          <label for="ukuran_gambar_maks_kb" class="block text-sm font-semibold mb-1">Ukuran maksimal gambar produk (KB)</label>
+          <input type="number" id="ukuran_gambar_maks_kb" name="ukuran_gambar_maks_kb" min="100" max="10240" required value="<%= typeof p.ukuran_gambar_maks_kb !== 'undefined' ? p.ukuran_gambar_maks_kb : 2048 %>" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus-visible">
+          <p class="text-xs text-gray-500 mt-1">Foto produk yang melebihi batas ini ditolak saat diunggah (bawaan 2048 KB = 2 MB). Berlaku untuk produk baru dan edit produk.</p>
+        </div>
+        <div class="mt-3">
+          <label for="dimensi_gambar_maks_px" class="block text-sm font-semibold mb-1">Dimensi maksimal gambar produk (px)</label>
+          <input type="number" id="dimensi_gambar_maks_px" name="dimensi_gambar_maks_px" min="200" max="10000" required value="<%= typeof p.dimensi_gambar_maks_px !== 'undefined' ? p.dimensi_gambar_maks_px : 2000 %>" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus-visible">
+          <p class="text-xs text-gray-500 mt-1">Saat ini hanya dicatat sebagai info — pemeriksaan dimensi belum diterapkan; yang diterapkan adalah batas ukuran file di atas.</p>
+        </div>
+      </div>
+      <div>
+        <label for="potongan_poin_ditanggung" class="block text-sm font-semibold mb-1">Potongan poin ditanggung oleh</label>
+        <select id="potongan_poin_ditanggung" name="potongan_poin_ditanggung" class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-white focus-visible">
+          <option value="platform" <%= p.potongan_poin_ditanggung === 'platform' ? 'selected' : '' %>>Platform (admin)</option>
+          <option value="penjual" <%= p.potongan_poin_ditanggung === 'penjual' ? 'selected' : '' %>>Penjual</option>
+        </select>
+        <p class="text-xs text-gray-500 mt-1">Bila ditanggung platform, penjual tetap menerima subtotal dikurangi komisi; selisihnya dicatat sebagai subsidi poin.</p>
+      </div>
+      <div>
+        <label for="rekening_admin_bank" class="block text-sm font-semibold mb-1">Rekening admin — bank</label>
+        <input type="text" id="rekening_admin_bank" name="rekening_admin_bank" maxlength="200" value="<%= typeof p.rekening_admin_bank !== 'undefined' ? p.rekening_admin_bank : '' %>" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus-visible">
+      </div>
+      <div>
+        <label for="rekening_admin_no" class="block text-sm font-semibold mb-1">Rekening admin — nomor rekening</label>
+        <input type="text" id="rekening_admin_no" name="rekening_admin_no" maxlength="200" value="<%= typeof p.rekening_admin_no !== 'undefined' ? p.rekening_admin_no : '' %>" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus-visible">
+      </div>
+      <div>
+        <label for="rekening_admin_nama" class="block text-sm font-semibold mb-1">Rekening admin — atas nama</label>
+        <input type="text" id="rekening_admin_nama" name="rekening_admin_nama" maxlength="200" value="<%= typeof p.rekening_admin_nama !== 'undefined' ? p.rekening_admin_nama : '' %>" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus-visible">
+      </div>
+      <button type="submit" class="w-full bg-daun-600 hover:bg-daun-700 text-white font-semibold px-4 py-2.5 rounded-lg">Simpan Pengaturan</button>
+    </form>
+  </main>
+
+  <%- include('../partials/footer') %>
+</body>
+</html>

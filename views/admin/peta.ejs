@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('../partials/head', { judul: typeof judul !== 'undefined' ? judul : 'Kelola Peta', leaflet: true }) %>
+</head>
+<body class="bg-krem text-gray-800 font-sans min-h-screen flex flex-col">
+  <%- include('../partials/header') %>
+
+  <main class="flex-1 max-w-6xl mx-auto px-4 py-8 w-full">
+    <h1 class="text-2xl sm:text-3xl font-bold text-daun-800">Kelola Peta</h1>
+    <p class="mt-1 text-gray-600">Titik lokasi dan jalan penghubung dipakai untuk mencari pengepul terdekat dan menampilkan rute.</p>
+
+    <div id="peta-admin" class="mt-6 w-full rounded-xl shadow" style="height: 380px;" aria-label="Peta titik lokasi"></div>
+
+    <div class="mt-8 grid gap-6 md:grid-cols-2">
+      <section class="bg-white rounded-xl shadow p-5">
+        <h2 class="font-bold text-daun-900">Tambah Titik Lokasi</h2>
+        <form action="/admin/peta/node" method="POST" class="mt-4 space-y-3">
+          <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+          <div>
+            <label for="nama" class="block text-sm font-semibold mb-1">Nama titik</label>
+            <input type="text" id="nama" name="nama" required placeholder="Contoh: Pertigaan Jl. Ketintang" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus-visible">
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="lat" class="block text-sm font-semibold mb-1">Lintang (lat)</label>
+              <input type="number" id="lat" name="lat" step="0.0000001" required placeholder="-7.3135" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus-visible">
+            </div>
+            <div>
+              <label for="lng" class="block text-sm font-semibold mb-1">Bujur (lng)</label>
+              <input type="number" id="lng" name="lng" step="0.0000001" required placeholder="112.7265" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus-visible">
+            </div>
+          </div>
+          <div>
+            <label for="pengepul_id" class="block text-sm font-semibold mb-1">Pengepul (opsional)</label>
+            <select id="pengepul_id" name="pengepul_id" class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-white focus-visible">
+              <option value="">— Bukan titik pengepul —</option>
+              <% const daftarPg = (typeof pengepul !== 'undefined' && pengepul) ? pengepul : []; %>
+              <% daftarPg.forEach(function(pg) { %><option value="<%= pg.id %>"><%= pg.nama_usaha || pg.nama %></option><% }) %>
+            </select>
+          </div>
+          <button type="submit" class="bg-daun-600 hover:bg-daun-700 text-white font-semibold px-5 py-2 rounded-lg">Tambah Titik</button>
+        </form>
+      </section>
+
+      <section class="bg-white rounded-xl shadow p-5">
+        <h2 class="font-bold text-daun-900">Tambah Jalan (Sisi)</h2>
+        <form action="/admin/peta/edge" method="POST" class="mt-4 space-y-3">
+          <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+          <% const daftarNode = (typeof nodes !== 'undefined' && nodes) ? nodes : []; %>
+          <div>
+            <label for="dari_node" class="block text-sm font-semibold mb-1">Dari titik</label>
+            <select id="dari_node" name="dari_node" required class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-white focus-visible">
+              <% daftarNode.forEach(function(n) { %><option value="<%= n.id %>"><%= n.nama %></option><% }) %>
+            </select>
+          </div>
+          <div>
+            <label for="ke_node" class="block text-sm font-semibold mb-1">Ke titik</label>
+            <select id="ke_node" name="ke_node" required class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-white focus-visible">
+              <% daftarNode.forEach(function(n) { %><option value="<%= n.id %>"><%= n.nama %></option><% }) %>
+            </select>
+          </div>
+          <div>
+            <label for="jarak_meter" class="block text-sm font-semibold mb-1">Jarak (meter)</label>
+            <input type="number" id="jarak_meter" name="jarak_meter" min="1" required class="w-full border border-gray-300 rounded-lg px-3 py-2 focus-visible">
+          </div>
+          <button type="submit" class="bg-daun-600 hover:bg-daun-700 text-white font-semibold px-5 py-2 rounded-lg">Tambah Jalan</button>
+        </form>
+      </section>
+    </div>
+
+    <section class="mt-8 bg-white rounded-xl shadow overflow-x-auto">
+      <h2 class="font-bold text-daun-900 px-4 pt-4">Daftar Pengepul Terdaftar</h2>
+      <% const daftarPengepulAdmin = (typeof daftarPengepul !== 'undefined' && daftarPengepul) ? daftarPengepul : ((typeof pengepul !== 'undefined' && pengepul) ? pengepul : []); %>
+      <% const daftarLengkap = (typeof daftarPengepul !== 'undefined' && daftarPengepul); %>
+      <p class="px-4 pt-1 text-sm text-gray-600">Pengepul yang terdaftar di BumiKarya (termasuk yang masih menunggu verifikasi). Verifikasi dilakukan di halaman <a href="/admin/pengepul" class="text-daun-700 font-semibold hover:underline">Verifikasi Pengepul</a>.</p>
+      <% if (!daftarLengkap) { %>
+        <p class="px-4 py-2 text-xs text-amber-700 bg-amber-50 border-t border-amber-200">Catatan: alamat, status verifikasi, dan nomor HP akan tampil lengkap setelah route GET /admin/peta mengirim variabel <code>daftarPengepul</code> (saat ini hanya nama usaha yang tersedia dari variabel <code>pengepul</code>).</p>
+      <% } %>
+      <% if (daftarPengepulAdmin.length === 0) { %>
+        <p class="px-4 py-4 text-gray-600">Belum ada pengepul terdaftar.</p>
+      <% } else { %>
+        <table class="w-full text-sm min-w-[40rem] mt-2">
+          <thead>
+            <tr class="bg-daun-50 text-left">
+              <th class="px-4 py-3">Nama Usaha</th>
+              <th class="px-4 py-3">Alamat</th>
+              <th class="px-4 py-3">Nomor HP</th>
+              <th class="px-4 py-3">Status Verifikasi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% daftarPengepulAdmin.forEach(function(pg) { %>
+              <tr class="border-t">
+                <td class="px-4 py-3 font-semibold"><%= pg.nama_usaha || pg.nama || '—' %></td>
+                <td class="px-4 py-3"><%= pg.alamat || '—' %></td>
+                <td class="px-4 py-3"><%= pg.no_wa || pg.no_hp || '—' %></td>
+                <td class="px-4 py-3">
+                  <% if (typeof pg.terverifikasi === 'undefined' || pg.terverifikasi === null) { %>
+                    —
+                  <% } else if (Number(pg.terverifikasi) === 1) { %>
+                    <span class="font-semibold text-green-700">Terverifikasi</span>
+                  <% } else { %>
+                    <span class="font-semibold text-amber-700">Menunggu verifikasi</span>
+                  <% } %>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      <% } %>
+    </section>
+
+    <section class="mt-8 bg-white rounded-xl shadow overflow-x-auto">
+      <h2 class="font-bold text-daun-900 px-4 pt-4">Daftar Jalan</h2>
+      <% const daftarSisi = (typeof edges !== 'undefined' && edges) ? edges : []; %>
+      <% if (daftarSisi.length === 0) { %>
+        <p class="px-4 py-4 text-gray-600">Belum ada jalan penghubung.</p>
+      <% } else { %>
+        <table class="w-full text-sm min-w-[34rem] mt-2">
+          <thead>
+            <tr class="bg-daun-50 text-left">
+              <th class="px-4 py-3">Dari</th>
+              <th class="px-4 py-3">Ke</th>
+              <th class="px-4 py-3">Jarak</th>
+              <th class="px-4 py-3">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% daftarSisi.forEach(function(e) { %>
+              <tr class="border-t">
+                <td class="px-4 py-3"><%= e.nama_dari || e.dari_node %></td>
+                <td class="px-4 py-3"><%= e.nama_ke || e.ke_node %></td>
+                <td class="px-4 py-3"><%= (e.jarak_meter || 0).toLocaleString('id-ID') %> m</td>
+                <td class="px-4 py-3">
+                  <form action="/admin/peta/edge/<%= e.id %>/hapus" method="POST">
+                    <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                    <button type="submit" class="text-red-700 font-semibold hover:underline" data-konfirmasi="Hapus jalan ini?">Hapus</button>
+                  </form>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      <% } %>
+    </section>
+  </main>
+
+  <%- include('../partials/footer') %>
+  <script>
+    window.DATA_NODES = <%- JSON.stringify((typeof nodes !== 'undefined' && nodes) ? nodes : []) %>;
+    window.DATA_EDGES = <%- JSON.stringify((typeof edges !== 'undefined' && edges) ? edges : []) %>;
+  </script>
+  <script src="/js/main.js"></script>
+  <script>
+    /* Peta admin sederhana: tampilkan titik lokasi. */
+    (function () {
+      if (typeof L === 'undefined') return;
+      var map = L.map('peta-admin').setView([-7.3135, 112.7265], 15);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(map);
+      (window.DATA_NODES || []).forEach(function (n) {
+        if (n.lat && n.lng) L.marker([n.lat, n.lng]).addTo(map).bindPopup('<b>' + n.nama + '</b>');
+      });
+    })();
+  </script>
+</body>
+</html>

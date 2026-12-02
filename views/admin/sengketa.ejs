@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('../partials/head', { judul: typeof judul !== 'undefined' ? judul : 'Sengketa & Refund', leaflet: false }) %>
+</head>
+<body class="bg-krem text-gray-800 font-sans min-h-screen flex flex-col">
+  <%- include('../partials/header') %>
+
+  <main class="flex-1 max-w-4xl mx-auto px-4 py-8 w-full">
+    <h1 class="text-2xl sm:text-3xl font-bold text-daun-800">Sengketa &amp; Refund</h1>
+    <%- include('../partials/nav-admin') %>
+    <p class="mt-4 text-sm text-gray-600">Keluhan pembeli atas pesanan. Putuskan: kembalikan dana ke pembeli (refund) atau tetap cairkan ke penjual, beserta alasan.</p>
+
+    <% const daftar = (typeof keluhan !== 'undefined' && keluhan) ? keluhan : []; %>
+    <% if (daftar.length === 0) { %>
+      <p class="mt-6 bg-white rounded-xl shadow p-6 text-gray-600">Tidak ada keluhan yang menunggu keputusan.</p>
+    <% } else { %>
+      <ul class="mt-6 space-y-4">
+        <% daftar.forEach(function(k) { %>
+          <li class="bg-white rounded-xl shadow p-5">
+            <p class="font-bold text-daun-900">Pesanan #<%= k.pesananId %></p>
+            <p class="text-sm text-gray-600">Pembeli: <strong><%= k.namaPembeli || '' %></strong><% if (k.namaPenjual) { %> · Penjual: <%= k.namaPenjual %><% } %></p>
+            <% if (k.alasan) { %><p class="mt-2 text-sm bg-amber-50 border border-amber-300 text-amber-900 px-3 py-2 rounded-lg">Keluhan: <%= k.alasan %></p><% } %>
+            <% if (k.statusPesanan) { %><p class="text-sm mt-1">Status pesanan: <strong><%= k.statusPesanan %></strong></p><% } %>
+            <% if (typeof k.totalBayar !== 'undefined') { %><p class="text-sm">Total bayar: Rp <%= (k.totalBayar || 0).toLocaleString('id-ID') %></p><% } %>
+            <% if (k.createdAt) { %><p class="text-xs text-gray-500 mt-1">Diajukan: <%= new Date(k.createdAt).toLocaleString('id-ID') %></p><% } %>
+            <form action="/admin/sengketa/<%= k.pesananId %>/putuskan" method="POST" class="mt-4 space-y-2">
+              <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+              <div>
+                <label class="block text-sm font-semibold mb-1" for="alasan-<%= k.pesananId %>">Alasan keputusan (wajib)</label>
+                <input type="text" id="alasan-<%= k.pesananId %>" name="alasan" required placeholder="Alasan keputusan" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+              </div>
+              <div class="flex gap-2">
+                <button type="submit" name="keputusan" value="refund" class="bg-tanah-500 hover:bg-tanah-600 text-white font-semibold px-4 py-2 rounded-lg">Refund ke Pembeli</button>
+                <button type="submit" name="keputusan" value="cairkan" class="bg-daun-600 hover:bg-daun-700 text-white font-semibold px-4 py-2 rounded-lg">Cairkan ke Penjual</button>
+              </div>
+            </form>
+          </li>
+        <% }) %>
+      </ul>
+    <% } %>
+  </main>
+
+  <%- include('../partials/footer') %>
+</body>
+</html>

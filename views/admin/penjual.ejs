@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('../partials/head', { judul: typeof judul !== 'undefined' ? judul : 'Data Penjual', leaflet: false }) %>
+</head>
+<body class="bg-krem text-gray-800 font-sans min-h-screen flex flex-col">
+  <%- include('../partials/header') %>
+
+  <main class="flex-1 max-w-6xl mx-auto px-4 py-8 w-full">
+    <h1 class="text-2xl sm:text-3xl font-bold text-daun-800">Data Penjual</h1>
+    <%- include('../partials/nav-admin') %>
+    <p class="mt-4 text-sm text-gray-600">Penjual yang terdaftar di BumiKarya beserta toko dan rekeningnya. Halaman ini hanya bisa dibuka admin.</p>
+
+    <% const daftar = (typeof penjual !== 'undefined' && penjual) ? penjual : []; %>
+    <% if (typeof tokoTersedia !== 'undefined' && !tokoTersedia) { %>
+      <p class="mt-4 bg-amber-50 border border-amber-300 text-amber-900 px-4 py-3 rounded-lg text-sm">Data toko belum tersedia (pendaftaran toko belum aktif). Yang tampil di bawah adalah pengguna yang pernah mengunggah produk.</p>
+    <% } %>
+    <% if (daftar.length === 0) { %>
+      <p class="mt-6 bg-white rounded-xl shadow p-6 text-gray-600">Belum ada penjual yang terdaftar.</p>
+    <% } else { %>
+      <div class="mt-6 bg-white rounded-xl shadow overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b text-left">
+              <th class="px-4 py-2">Penjual</th>
+              <th class="px-4 py-2">Nama Toko</th>
+              <th class="px-4 py-2">Alamat</th>
+              <th class="px-4 py-2">No. HP</th>
+              <th class="px-4 py-2">Rekening</th>
+              <th class="px-4 py-2">Status Toko</th>
+              <th class="px-4 py-2 text-right">Produk</th>
+              <th class="px-4 py-2 text-right">Total Penjualan</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% daftar.forEach(function(p) { %>
+              <tr class="border-b last:border-b-0 align-top">
+                <td class="px-4 py-2">
+                  <p class="font-semibold"><%= p.nama_pemilik || ('#' + p.user_id) %></p>
+                  <% if (p.email) { %><p class="text-xs text-gray-500"><%= p.email %></p><% } %>
+                </td>
+                <td class="px-4 py-2"><%= p.nama_toko || '—' %></td>
+                <td class="px-4 py-2"><%= p.alamat || '—' %></td>
+                <td class="px-4 py-2"><%= p.no_hp || '—' %></td>
+                <td class="px-4 py-2">
+                  <% if (p.nama_bank || p.no_rekening || p.atas_nama) { %>
+                    <p><%= p.nama_bank || '' %></p>
+                    <p class="font-semibold"><%= p.no_rekening || '' %></p>
+                    <p class="text-xs text-gray-500">a.n. <%= p.atas_nama || '' %></p>
+                  <% } else { %>
+                    <p class="text-gray-500">Belum diisi</p>
+                  <% } %>
+                </td>
+                <td class="px-4 py-2">
+                  <% if (p.status === 'disetujui') { %><span class="bg-green-100 text-green-800 px-2 py-0.5 rounded-full text-xs font-semibold">Disetujui</span>
+                  <% } else if (p.status === 'menunggu') { %><span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full text-xs font-semibold">Menunggu</span>
+                  <% } else if (p.status === 'ditolak') { %><span class="bg-red-100 text-red-800 px-2 py-0.5 rounded-full text-xs font-semibold">Ditolak</span>
+                  <% } else { %>—<% } %>
+                </td>
+                <td class="px-4 py-2 text-right"><%= Number(p.jumlah_produk || 0).toLocaleString('id-ID') %></td>
+                <td class="px-4 py-2 text-right">Rp <%= Number(p.total_penjualan || 0).toLocaleString('id-ID') %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </main>
+
+  <%- include('../partials/footer') %>
+</body>
+</html>
