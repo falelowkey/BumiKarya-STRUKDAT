@@ -1,6 +1,6 @@
 -- ============================================================================
 -- BumiKarya — Migrasi 002: Admin sebagai perantara pembayaran (escrow)
--- dan moderator produk (lihat PROMPT_ADMIN.md §4).
+-- dan moderator produk (lihat SPESIFIKASI_ADMIN.md §4).
 --
 -- Cara pakai (PENTING: selalu pakai --default-character-set=utf8mb4,
 -- impor tanpa charset ini pernah membuat karakter en-dash jadi mojibake):
@@ -68,7 +68,7 @@ ALTER TABLE pesanan
   ADD COLUMN dana_penjual INT NOT NULL DEFAULT 0,
   ADD COLUMN status_pencairan ENUM('belum','siap_cair','sudah_cair','refund')
     NOT NULL DEFAULT 'belum',
-  -- TAMBAHAN yang diperlukan tapi tidak ada di PROMPT_ADMIN §4: waktu pesanan
+  -- TAMBAHAN yang diperlukan tapi tidak ada di SPESIFIKASI_ADMIN §4: waktu pesanan
   -- dikirim. Dipakai fitur auto-selesai (pesanan dianggap selesai N hari
   -- setelah dikirim); tidak ada kolom waktu kirim lain di tabel pesanan.
   ADD COLUMN dikirim_at TIMESTAMP NULL,

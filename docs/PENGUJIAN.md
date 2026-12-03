@@ -139,7 +139,7 @@ yang sama dengan percobaan pemakaian 101 poin, sehingga saat transaksi
 di-rollback saldo kembali 0 — bukan 100. Yang diuji di sini adalah
 lemparan galat dan rollback-nya, bukan saldo 100 yang bertahan.
 
-### Moderasi dan escrow — 12 skenario §7 PROMPT_ADMIN (`tests/admin_escrow.test.js`)
+### Moderasi dan escrow — 12 skenario §7 SPESIFIKASI_ADMIN (`tests/admin_escrow.test.js`)
 
 Test ini menguji fungsi service langsung (`moderasi.js`, `komisi.js`,
 `payment.js`, `pengaturan.js`), bukan HTTP. Bila database `bumikarya_test`

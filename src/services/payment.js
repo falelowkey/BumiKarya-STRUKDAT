@@ -9,7 +9,7 @@
 // pencairan) dengan panggilan gateway, sementara route tetap memanggil
 // fungsi yang sama. JANGAN integrasi gateway sungguhan di proyek kuliah ini.
 //
-// ATURAN KEAMANAN (PROMPT_ADMIN §4):
+// ATURAN KEAMANAN (SPESIFIKASI_ADMIN §4):
 // - Semua fungsi uang memakai koneksi transaksi `conn` yang dibuka pemanggil
 //   (bukan pool langsung), memakai SELECT ... FOR UPDATE, dan pemanggil wajib
 //   commit/rollback. Fungsi di sini TIDAK membuka/menutup transaksi sendiri.
@@ -616,7 +616,7 @@ async function pesananSiapCair(pool) {
 }
 
 // Ringkasan keuangan dari ledger_platform dalam rentang tanggal.
-// Rumus (PROMPT_ADMIN §5): uangDitahan = Σ uang_masuk + Σ refund +
+// Rumus (SPESIFIKASI_ADMIN §5): uangDitahan = Σ uang_masuk + Σ refund +
 // Σ pencairan (refund & pencairan tersimpan negatif); totalKomisi =
 // Σ komisi; totalDicairkan = -Σ pencairan; subsidiPoin = -Σ subsidi_poin.
 // `dari`/`sampai` boleh string 'YYYY-MM-DD' atau Date.

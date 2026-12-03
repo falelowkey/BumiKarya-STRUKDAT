@@ -1,7 +1,7 @@
 // Service komisi admin dan dana penjual (fungsi murni, tanpa database).
 // Semua angka uang memakai integer rupiah; semua hitung di server.
 //
-// Aturan (PROMPT_ADMIN §3):
+// Aturan (SPESIFIKASI_ADMIN §3):
 // - Komisi admin = Rp1.000 x jumlah item (unit) terjual, bukan per pesanan.
 //   Contoh: 1 pesanan berisi 3 tas + 2 dompet = 5 item -> komisi Rp5.000.
 // - Dana penjual = subtotal produk milik penjual itu - komisi.

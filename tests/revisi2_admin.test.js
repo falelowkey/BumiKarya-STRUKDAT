@@ -1,4 +1,4 @@
-// Test revisi 2 — sisi ADMIN BumiKarya (PROMPT_REVISI2 Admin 1-8 +
+// Test revisi 2 — sisi ADMIN BumiKarya (SPESIFIKASI_REVISI_2 Admin 1-8 +
 // Pengguna 13, 16, 18, 19).
 // Menguji lewat HTTP (server Express asli di port acak) + fungsi murni.
 //

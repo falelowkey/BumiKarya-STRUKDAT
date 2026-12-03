@@ -410,7 +410,7 @@ dihapus atau dilemahkan. Yang berubah terkait struktur yang sudah ada:
 ## 11. Revisi 3 — yang berubah (dan yang tidak)
 
 Revisi 3 memperbaiki 12 butir yang ditandai ⚠️ oleh Saburo (daftar lengkap
-di `PROMPT_REVISI3.md`). **Tidak ada struktur data baru** — keenam
+di `SPESIFIKASI_REVISI_3.md`). **Tidak ada struktur data baru** — keenam
 struktur di atas tetap dipakai seperti semula, dan tidak ada yang dihapus
 atau dilemahkan. Yang berubah terkait struktur yang sudah ada:
 

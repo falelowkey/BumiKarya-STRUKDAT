@@ -1,7 +1,7 @@
 -- ============================================================================
 -- BumiKarya — Migrasi 003: Revisi 2 (notifikasi, chat, voucher, klaim harian,
 -- toko, pengaturan ukuran gambar, disetujui_at).
--- Lihat PROMPT_REVISI2.md (pengguna butir 4, 10, 12, 16, 17, 18; admin
+-- Lihat SPESIFIKASI_REVISI_2.md (pengguna butir 4, 10, 12, 16, 17, 18; admin
 -- butir 5, 6, 7).
 --
 -- Cara pakai (selalu pakai --default-character-set=utf8mb4):

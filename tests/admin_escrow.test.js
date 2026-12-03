@@ -1,4 +1,4 @@
-// Test revisi admin/escrow BumiKarya (PROMPT_ADMIN §7) — Jest.
+// Test revisi admin/escrow BumiKarya (SPESIFIKASI_ADMIN §7) — Jest.
 // Menguji fungsi service langsung (moderasi.js, komisi.js, payment.js,
 // pengaturan.js), bukan HTTP.
 //

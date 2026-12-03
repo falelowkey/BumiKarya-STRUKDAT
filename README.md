@@ -372,7 +372,7 @@ penjual proses + kirim → pembeli konfirmasi → admin cairkan; pencairan ganda
 ditolak; komisi terverifikasi (pesanan 2 item: komisi Rp2.000, dana
 Rp48.000; pesanan 1 item: komisi Rp1.000, dana Rp119.000); ledger:
 `uang_masuk` +170.000, `komisi` +3.000, `pencairan` −48.000. Rincian 12
-skenario §7 PROMPT_ADMIN ada di `docs/PENGUJIAN.md`.
+skenario §7 SPESIFIKASI_ADMIN ada di `docs/PENGUJIAN.md`.
 
 Tanpa kredensial database yang benar (atau bila database
 `bumikarya_test` belum dibuat/diimpor), test alur yang butuh database
@@ -430,10 +430,10 @@ bumikarya/
 │                        revisi2_admin.test.js
 ├── docs/                STRUKTUR_DATA.md, PENGUJIAN.md, SKENARIO_DEMO.md, KERANGKA_ARTIKEL.md
 ├── .env.example  README.md  CREDITS.md  package.json
-└── PROMPT.md            salinan prompt asli proyek ini
-    PROMPT_ADMIN.md      salinan prompt tambahan: admin sebagai perantara pembayaran
+└── SPESIFIKASI.md            spesifikasi asli proyek ini
+    SPESIFIKASI_ADMIN.md      spesifikasi tambahan: admin sebagai perantara pembayaran
                          dan moderator produk
-    PROMPT_REVISI2.md    salinan prompt revisi 2: peta Ketintang, chat, notifikasi,
+    SPESIFIKASI_REVISI2.md    spesifikasi revisi 2: peta Ketintang, chat, notifikasi,
                          voucher + klaim harian, Buka Toko, profil, perbaikan admin
 
 Catatan: kode memakai `services/` sebagai lapisan logika bisnis (bukan folder
