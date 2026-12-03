@@ -49,7 +49,7 @@ async function tukarVoucher(pool, userId) {
         );
         voucherId = hasil.insertId;
       } catch (err) {
-        if (err && (err.code === 'ER_DUP_ENTRY' || err.errno === 1062)) continue;
+        if (err && (err.code === 'ER_DUP_ENTRY' || err.code === '23505' || err.errno === 1062)) continue;
         throw err;
       }
     }

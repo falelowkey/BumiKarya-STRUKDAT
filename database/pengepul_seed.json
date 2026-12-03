@@ -1,0 +1,105 @@
+{
+  "_catatan": "DATA PLACEHOLDER — HARUS DIGANTI SABURO DENGAN DATA ASLI. Nama, alamat, koordinat, nomor WhatsApp, jam buka, dan harga di bawah ini adalah contoh rekaan di sekitar pusat Ketintang (-7.3135, 112.7265). WAJIB dicek dan diganti dengan data asli hasil Google Maps / survei lapangan sebelum dipakai/demokan. Setiap objek bertanda \"TODO_VERIFIKASI\": true sampai datanya sudah diverifikasi.",
+  "pengepul": [
+    {
+      "TODO_VERIFIKASI": true,
+      "alamat": "Jl. Ketintang No. 1, Ketintang, Wonocolo, Surabaya",
+      "bisa_jemput": true,
+      "harga_per_kg": {
+        "botol_pet": 3000,
+        "kaleng": 5000,
+        "kardus": 2000,
+        "perca": 1500
+      },
+      "jam_buka": "08.00-17.00",
+      "lat": -7.3135,
+      "lng": 112.7265,
+      "nama_usaha": "Pengepul Contoh 1",
+      "no_wa": "081200000011"
+    },
+    {
+      "TODO_VERIFIKASI": true,
+      "alamat": "Jl. Ketintang No. 2, Ketintang, Wonocolo, Surabaya",
+      "bisa_jemput": true,
+      "harga_per_kg": {
+        "botol_pet": 3200,
+        "kaleng": 5200,
+        "kardus": 1800,
+        "perca": 1200
+      },
+      "jam_buka": "08.00-17.00",
+      "lat": -7.3128,
+      "lng": 112.7278,
+      "nama_usaha": "Pengepul Contoh 2",
+      "no_wa": "081200000012"
+    },
+    {
+      "TODO_VERIFIKASI": true,
+      "alamat": "Jl. Ketintang No. 3, Ketintang, Wonocolo, Surabaya",
+      "bisa_jemput": true,
+      "harga_per_kg": {
+        "botol_pet": 2800,
+        "kaleng": 4800,
+        "kardus": 2100,
+        "perca": 1500
+      },
+      "jam_buka": "07.00-16.00",
+      "lat": -7.3142,
+      "lng": 112.7252,
+      "nama_usaha": "Pengepul Contoh 3",
+      "no_wa": "081200000013"
+    },
+    {
+      "TODO_VERIFIKASI": true,
+      "alamat": "Jl. Ketintang No. 4, Ketintang, Wonocolo, Surabaya",
+      "bisa_jemput": false,
+      "harga_per_kg": {
+        "botol_pet": 3000,
+        "kaleng": 5000,
+        "kardus": 2000,
+        "perca": 1000
+      },
+      "jam_buka": "08.00-17.00",
+      "lat": -7.3119,
+      "lng": 112.7249,
+      "nama_usaha": "Pengepul Contoh 4",
+      "no_wa": "081200000014"
+    },
+    {
+      "TODO_VERIFIKASI": true,
+      "alamat": "Jl. Ketintang No. 5, Ketintang, Wonocolo, Surabaya",
+      "bisa_jemput": true,
+      "harga_per_kg": {
+        "botol_pet": 3500,
+        "kaleng": 5500,
+        "kardus": 2200,
+        "perca": 1500
+      },
+      "jam_buka": "09.00-18.00",
+      "lat": -7.3151,
+      "lng": 112.7281,
+      "nama_usaha": "Pengepul Contoh 5",
+      "no_wa": "081200000015"
+    },
+    {
+      "TODO_VERIFIKASI": true,
+      "alamat": "Jl. Ketintang No. 6, Ketintang, Wonocolo, Surabaya",
+      "bisa_jemput": true,
+      "harga_per_kg": {
+        "botol_pet": 2900,
+        "kaleng": 4900,
+        "kardus": 1900,
+        "perca": 1300
+      },
+      "jam_buka": "08.00-16.00",
+      "lat": -7.3125,
+      "lng": 112.729,
+      "nama_usaha": "Pengepul Contoh 6",
+      "no_wa": "081200000016"
+    }
+  ],
+  "pusat_ketintang": {
+    "lat": -7.3135,
+    "lng": 112.7265
+  }
+}

@@ -70,6 +70,25 @@ function labelStatusDana(p) {
   }
 }
 
+// (Revisi 4, Pengguna 7) Rekening admin untuk instruksi bayar. Bila admin
+// belum mengisi rekening asli (masih 'TODO'/kosong — bawaan seed), halaman
+// bayar tidak boleh buntu menampilkan "TODO": pakai rekening simulasi yang
+// diberi label jelas. Rekening asli yang sudah diisi selalu menang.
+function rekeningBayar(pengaturanSistem) {
+  const ps = pengaturanSistem || {};
+  const belumDiisi = (v) => !v || String(v).trim() === '' || String(v).trim().toUpperCase() === 'TODO';
+  if (belumDiisi(ps.rekening_admin_bank) || belumDiisi(ps.rekening_admin_no) || belumDiisi(ps.rekening_admin_nama)) {
+    return {
+      simulasi: true,
+      rekening: { bank: 'Bank Simulasi', no: '1234567890', nama: 'BumiKarya Demo' },
+    };
+  }
+  return {
+    simulasi: false,
+    rekening: { bank: ps.rekening_admin_bank, no: ps.rekening_admin_no, nama: ps.rekening_admin_nama },
+  };
+}
+
 // Pemicu oportunistik: jalankan kedaluwarsa pembayaran + auto-selesai pesanan
 // saat halaman dibuka (tidak menggagalkan halaman bila error). Penjadwalan
 // resmi ada di scripts/auto-selesai.js (cron), ini hanya pemicu tambahan.
@@ -450,8 +469,19 @@ router.post('/checkout', async (req, res, next) => {
           throw new Error(`Produk "${item.nama}" belum disetujui admin sehingga belum bisa dibeli.`);
         }
       }
+      // Postgres MELARANG FOR UPDATE pada agregat (MAX/COUNT/GROUP BY):
+      // "FOR UPDATE is not allowed with aggregate functions". Karena itu
+      // kunci dulu baris-baris pesanan penjual itu (tanpa agregat), lalu
+      // hitung MAX tanpa FOR UPDATE — masih dalam transaksi yang sama,
+      // jadi nomor antrean tetap konsisten. Bila penjual belum punya
+      // pesanan, tidak ada baris yang terkunci; nomor_antrean tidak
+      // UNIQUE (hanya urutan tampil), jadi duplikat sesekali tidak fatal.
+      await conn.execute(
+        'SELECT id FROM pesanan WHERE penjual_id = ? ORDER BY id FOR UPDATE',
+        [r.penjualId]
+      );
       const [maks] = await conn.execute(
-        'SELECT COALESCE(MAX(nomor_antrean), 0) AS maks FROM pesanan WHERE penjual_id = ? FOR UPDATE',
+        'SELECT COALESCE(MAX(nomor_antrean), 0) AS maks FROM pesanan WHERE penjual_id = ?',
         [r.penjualId]
       );
       const [hasil] = await conn.execute(
@@ -569,11 +599,14 @@ router.get('/pembayaran/:kode', async (req, res, next) => {
         pengaturanSistem = await layananPengaturan.bacaPengaturanSistem(pool);
       } catch (err) { pengaturanSistem = null; }
     }
+    const infoRekening = rekeningBayar(pengaturanSistem);
     return res.render('warga/pembayaran', {
       judul: 'Pembayaran — BumiKarya',
       pembayaran,
       pesanan,
       pengaturanSistem,
+      rekening: infoRekening.rekening,
+      rekeningSimulasi: infoRekening.simulasi,
     });
   } catch (err) {
     return next(err);
@@ -1000,7 +1033,7 @@ router.post('/toko/buka', async (req, res, next) => {
     aturPesan(req, 'Pendaftaran toko berhasil dikirim. Menunggu persetujuan admin.', 'sukses');
     return res.redirect('/toko');
   } catch (err) {
-    if (err && err.code === 'ER_BAD_FIELD_ERROR') {
+    if (err && (err.code === 'ER_BAD_FIELD_ERROR' || err.code === '42P01' || err.code === '42703')) {
       aturPesan(req, 'Pendaftaran toko belum tersedia (database belum diperbarui). Silakan coba lagi nanti.', 'galat');
       return res.redirect('/toko');
     }

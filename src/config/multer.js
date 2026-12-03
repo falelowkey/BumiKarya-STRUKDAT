@@ -5,8 +5,22 @@
 // jadi admin bisa mengubahnya dari halaman Pengaturan Sistem tanpa
 // mengubah kode. Nilai dibaca ulang paling cepat tiap 60 detik (cache).
 const multer = require('multer');
+const fs = require('fs');
 const path = require('path');
 const { pool } = require('../db');
+
+// Direktori tujuan upload: /tmp/bumikarya-uploads di Vercel (filesystem
+// deployment hanya-baca, jadi public/uploads tidak bisa ditulis saat
+// runtime), public/uploads saat jalan lokal. Berlaku untuk semua storage
+// di file ini (foto produk dan bukti bayar).
+function direktoriUpload() {
+  if (process.env.VERCEL) {
+    const dir = '/tmp/bumikarya-uploads';
+    fs.mkdirSync(dir, { recursive: true });
+    return dir;
+  }
+  return path.join(__dirname, '..', '..', 'public', 'uploads');
+}
 
 const BAWAN_KB = 2048; // 2 MB
 const TTL_CACHE_MS = 60 * 1000;
@@ -50,9 +64,7 @@ function formatBatasUkuran(kb) {
 
 const penyimpanan = multer.diskStorage({
   destination(req, file, cb) {
-    const dir = process.env.VERCEL ? '/tmp/bumikarya-uploads' : path.join(__dirname, '..', '..', 'public', 'uploads');
-    require('fs').mkdirSync(dir, { recursive: true });
-    cb(null, dir);
+    cb(null, direktoriUpload());
   },
   filename(req, file, cb) {
     const ekstensi = path.extname(file.originalname).toLowerCase();
@@ -108,9 +120,7 @@ function uploadFotoProduk(req, res, next) {
 // Hanya gambar jpg/jpeg/png, maksimal 2 MB, nama file diacak, simpan di public/uploads.
 const penyimpananBukti = multer.diskStorage({
   destination(req, file, cb) {
-    const dir = process.env.VERCEL ? '/tmp/bumikarya-uploads' : path.join(__dirname, '..', '..', 'public', 'uploads');
-    require('fs').mkdirSync(dir, { recursive: true });
-    cb(null, dir);
+    cb(null, direktoriUpload());
   },
   filename(req, file, cb) {
     const ekstensi = path.extname(file.originalname).toLowerCase();

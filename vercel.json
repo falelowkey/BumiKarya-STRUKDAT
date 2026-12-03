@@ -1,1 +1,13 @@
-{"functions":{"api/index.js":{"includeFiles":"{views,public,src}/**"}},"rewrites":[{"destination":"/api/index.js","source":"/(.*)"}]}
+{
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "{views,public,src}/**"
+    }
+  },
+  "rewrites": [
+    {
+      "destination": "/api/index.js",
+      "source": "/(.*)"
+    }
+  ]
+}

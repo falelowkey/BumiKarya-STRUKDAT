@@ -30,7 +30,12 @@
           <% const milikSaya = Number(p.pengirim_id) === Number(user.id); %>
           <div class="flex <%= milikSaya ? 'justify-end' : 'justify-start' %>">
             <div class="max-w-[80%] px-4 py-2.5 rounded-2xl text-sm leading-relaxed <%= milikSaya ? 'bg-daun-600 text-white rounded-br-md' : 'bg-daun-50 text-gray-800 border border-daun-100 rounded-bl-md' %>">
-              <% if (!milikSaya) { %><p class="text-xs font-semibold text-daun-700 mb-0.5"><%= p.nama_pengirim %></p><% } %>
+              <% if (!milikSaya) { %>
+                <% const adalahBot = p.email_pengirim === 'bot@bumikarya.id'; %>
+                <% const peranPengirim = adalahBot ? 'Bot' : (p.peran_pengirim === 'admin' ? 'Admin' : (p.peran_pengirim === 'pengepul' ? 'Pengepul' : 'Pengguna')); %>
+                <% const namaTampil = adalahBot ? 'Bot BumiKarya' : p.nama_pengirim; %>
+                <p class="text-xs font-semibold text-daun-700 mb-0.5"><%= namaTampil %> · <%= peranPengirim %></p>
+              <% } %>
               <p class="whitespace-pre-wrap break-words"><%= p.isi %></p>
               <p class="mt-1 text-[11px] <%= milikSaya ? 'text-daun-100' : 'text-gray-500' %> text-right"><%= p.created_at ? new Date(p.created_at).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '' %></p>
             </div>
@@ -83,9 +88,12 @@
           gelembung.className = 'max-w-[80%] px-4 py-2.5 rounded-2xl text-sm leading-relaxed ' +
             (milikSaya ? 'bg-daun-600 text-white rounded-br-md' : 'bg-daun-50 text-gray-800 border border-daun-100 rounded-bl-md');
           if (!milikSaya) {
+            var adalahBot = p.email_pengirim === 'bot@bumikarya.id';
+            var peran = adalahBot ? 'Bot' : (p.peran_pengirim === 'admin' ? 'Admin' : (p.peran_pengirim === 'pengepul' ? 'Pengepul' : 'Pengguna'));
+            var namaTampil = adalahBot ? 'Bot BumiKarya' : (p.nama_pengirim || namaLawan);
             var nama = document.createElement('p');
             nama.className = 'text-xs font-semibold text-daun-700 mb-0.5';
-            nama.textContent = p.nama_pengirim || namaLawan;
+            nama.textContent = namaTampil + ' · ' + peran;
             gelembung.appendChild(nama);
           }
           var isi = document.createElement('p');

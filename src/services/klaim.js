@@ -88,7 +88,7 @@ async function klaimHarian(pool, userId) {
         [userId, hariIni, status.hariKe, status.poin]
       );
     } catch (err) {
-      if (err && (err.code === 'ER_DUP_ENTRY' || err.errno === 1062)) {
+      if (err && (err.code === 'ER_DUP_ENTRY' || err.code === '23505' || err.errno === 1062)) {
         throw new Error('Poin harian sudah diklaim hari ini, kembali besok.');
       }
       throw err;

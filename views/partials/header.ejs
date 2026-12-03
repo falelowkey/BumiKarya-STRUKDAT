@@ -1,28 +1,19 @@
 <% /* header.ejs — navbar + pesan kilat (flash).
    Variabel: user (opsional, berisi nama & role: warga/pengepul/admin),
-   pesan (opsional, teks pesan kilat), csrfToken (opsional, untuk form keluar). */ %>
+   pesan (opsional, teks pesan kilat), csrfToken (opsional, untuk form keluar).
+   (Revisi 4) Navigasi memakai menu hamburger (garis tiga) di pojok kiri
+   atas: semua tautan navigasi ada di dalam drawer yang dibuka/ditutup
+   sekali tekan. Logo, lonceng notifikasi, dan avatar profil tetap
+   terlihat di header dan tidak ikut masuk ke drawer. */ %>
 <header class="bg-daun-700 text-white shadow-md sticky top-0 z-40">
-  <nav class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center gap-3" aria-label="Navigasi utama">
-    <a href="/" class="text-xl font-bold tracking-tight shrink-0">🌱 BumiKarya</a>
-    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-medium">
-      <a href="/" class="hover:underline">Beranda</a>
-      <a href="/katalog" class="hover:underline">Katalog</a>
-      <a href="/peta" class="hover:underline">Peta Pengepul</a>
-      <% if (typeof user !== 'undefined' && user) { %>
-        <% if (user.role === 'pengepul') { %>
-          <a href="/pengepul/dasbor" class="hover:underline">Dasbor Pengepul</a>
-          <a href="/pengepul/harga" class="hover:underline">Harga Saya</a>
-        <% } else if (user.role === 'admin') { %>
-          <a href="/admin/dasbor" class="hover:underline">Admin</a>
-        <% } else { %>
-          <a href="/warga/dasbor" class="hover:underline">Dasbor</a>
-          <a href="/keranjang" class="hover:underline">Keranjang</a>
-          <a href="/warga/poin" class="hover:underline">Poin Saya</a>
-          <a href="/warga/toko" class="hover:underline">Toko Saya</a>
-          <a href="/warga/setoran" class="hover:underline">Setoran Saya</a>
-        <% } %>
-      <% } %>
-    </div>
+  <nav class="max-w-6xl mx-auto px-4 py-3 flex items-center gap-3" aria-label="Navigasi utama">
+    <button type="button" id="tombol-menu" class="inline-flex items-center justify-center w-10 h-10 rounded-lg hover:bg-daun-600 focus-visible shrink-0" aria-label="Buka menu navigasi" aria-controls="menu-navigasi" aria-expanded="false">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="w-6 h-6" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
+    </button>
+    <a href="/" class="flex items-center gap-2 shrink-0" aria-label="BumiKarya — Beranda">
+      <img src="/images/logo-bumikarya.png" alt="Logo BumiKarya" class="h-9 w-9 object-contain">
+      <span class="text-xl font-bold tracking-tight">BumiKarya</span>
+    </a>
     <div class="ml-auto flex items-center gap-3 text-sm">
       <% if (typeof user !== 'undefined' && user) { %>
         <a href="/pesan" class="relative inline-flex items-center gap-1 hover:underline font-semibold">💬 Pesan
@@ -38,7 +29,7 @@
             <span class="absolute -top-1 -right-1 min-w-[1.25rem] h-5 px-1 rounded-full bg-tanah-500 text-white text-xs font-bold flex items-center justify-center"><%= jumlahNotif > 99 ? '99+' : jumlahNotif %></span>
           <% } %>
         </a>
-        <a href="/profil" class="hidden sm:inline hover:underline">Halo, <strong><%= user.nama %></strong></a>
+        <a href="/profil" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-white text-daun-800 font-bold shrink-0 hover:bg-daun-100" aria-label="Profil <%= user.nama %>" title="<%= user.nama %>"><%= (user.nama || '?').trim().charAt(0).toUpperCase() %></a>
         <form action="/logout" method="POST" class="inline">
           <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
           <button type="submit" class="bg-white text-daun-800 font-semibold px-3 py-1.5 rounded-lg hover:bg-daun-100">Keluar</button>
@@ -50,6 +41,77 @@
     </div>
   </nav>
 </header>
+
+<% /* Drawer menu navigasi (hamburger): tersembunyi di kiri layar, muncul
+   dengan sekali tekan. Tautan sama seperti navbar lama, per peran. */ %>
+<div id="latar-menu" class="fixed inset-0 bg-black/50 z-40 hidden" aria-hidden="true"></div>
+<aside id="menu-navigasi" class="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] bg-white text-daun-900 shadow-xl transform -translate-x-full transition-transform duration-200 ease-out" aria-label="Menu navigasi" aria-hidden="true">
+  <div class="flex items-center justify-between px-4 py-3 border-b border-gray-200">
+    <a href="/" class="flex items-center gap-2">
+      <img src="/images/logo-bumikarya.png" alt="Logo BumiKarya" class="h-8 w-8 object-contain">
+      <span class="text-lg font-bold text-daun-800">BumiKarya</span>
+    </a>
+    <button type="button" id="tombol-tutup-menu" class="inline-flex items-center justify-center w-9 h-9 rounded-lg hover:bg-gray-100 focus-visible" aria-label="Tutup menu navigasi">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="w-5 h-5" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <nav class="py-2 text-base font-medium" aria-label="Tautan navigasi">
+    <a href="/" class="block px-4 py-3 hover:bg-daun-50">Beranda</a>
+    <a href="/katalog" class="block px-4 py-3 hover:bg-daun-50">Katalog</a>
+    <a href="/peta" class="block px-4 py-3 hover:bg-daun-50">Peta Pengepul</a>
+    <% if (typeof user !== 'undefined' && user) { %>
+      <% if (user.role === 'pengepul') { %>
+        <a href="/pengepul/dasbor" class="block px-4 py-3 hover:bg-daun-50">Dasbor Pengepul</a>
+        <a href="/pengepul/harga" class="block px-4 py-3 hover:bg-daun-50">Harga Saya</a>
+      <% } else if (user.role === 'admin') { %>
+        <a href="/admin/dasbor" class="block px-4 py-3 hover:bg-daun-50">Admin</a>
+      <% } else { %>
+        <a href="/warga/dasbor" class="block px-4 py-3 hover:bg-daun-50">Dasbor</a>
+        <a href="/keranjang" class="block px-4 py-3 hover:bg-daun-50">Keranjang</a>
+        <a href="/warga/poin" class="block px-4 py-3 hover:bg-daun-50">Poin Saya</a>
+        <a href="/warga/toko" class="block px-4 py-3 hover:bg-daun-50">Toko Saya</a>
+        <a href="/warga/setoran" class="block px-4 py-3 hover:bg-daun-50">Setoran Saya</a>
+      <% } %>
+    <% } %>
+  </nav>
+</aside>
+<script>
+  /* Buka/tutup drawer menu (vanilla JS, tanpa pustaka tambahan). */
+  (function () {
+    var tombol = document.getElementById('tombol-menu');
+    var tutup = document.getElementById('tombol-tutup-menu');
+    var menu = document.getElementById('menu-navigasi');
+    var latar = document.getElementById('latar-menu');
+    if (!tombol || !menu || !latar) return;
+    function buka() {
+      menu.classList.remove('-translate-x-full');
+      menu.setAttribute('aria-hidden', 'false');
+      latar.classList.remove('hidden');
+      tombol.setAttribute('aria-expanded', 'true');
+      tombol.setAttribute('aria-label', 'Tutup menu navigasi');
+      document.body.style.overflow = 'hidden';
+    }
+    function tutupMenu() {
+      menu.classList.add('-translate-x-full');
+      menu.setAttribute('aria-hidden', 'true');
+      latar.classList.add('hidden');
+      tombol.setAttribute('aria-expanded', 'false');
+      tombol.setAttribute('aria-label', 'Buka menu navigasi');
+      document.body.style.overflow = '';
+    }
+    tombol.addEventListener('click', function () {
+      if (menu.classList.contains('-translate-x-full')) buka(); else tutupMenu();
+    });
+    if (tutup) tutup.addEventListener('click', tutupMenu);
+    latar.addEventListener('click', tutupMenu);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') tutupMenu();
+    });
+    menu.querySelectorAll('a').forEach(function (tautan) {
+      tautan.addEventListener('click', tutupMenu);
+    });
+  })();
+</script>
 
 <% if (typeof pesan !== 'undefined' && pesan) { %>
   <div class="max-w-6xl mx-auto px-4 mt-4" role="status">

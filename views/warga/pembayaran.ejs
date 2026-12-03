@@ -32,9 +32,13 @@
 
     <section class="mt-4 bg-white rounded-xl shadow p-5">
       <h2 class="font-bold text-daun-900">Rekening Admin</h2>
-      <p class="mt-2 text-sm">Bank: <strong><%= ps.rekening_admin_bank || 'TODO' %></strong></p>
-      <p class="text-sm">Nomor rekening: <strong><%= ps.rekening_admin_no || 'TODO' %></strong></p>
-      <p class="text-sm">Atas nama: <strong><%= ps.rekening_admin_nama || 'TODO' %></strong></p>
+      <% const rk = (typeof rekening !== 'undefined' && rekening) ? rekening : {}; %>
+      <% if (typeof rekeningSimulasi !== 'undefined' && rekeningSimulasi) { %>
+        <p class="mt-2 text-sm bg-amber-50 border border-amber-300 text-amber-900 px-3 py-2 rounded-lg">Ini rekening simulasi untuk latihan — bukan rekening sungguhan. Admin dapat menggantinya dengan rekening asli di Pengaturan Sistem.</p>
+      <% } %>
+      <p class="mt-2 text-sm">Bank: <strong><%= rk.bank || 'TODO' %></strong></p>
+      <p class="text-sm">Nomor rekening: <strong><%= rk.no || 'TODO' %></strong></p>
+      <p class="text-sm">Atas nama: <strong><%= rk.nama || 'TODO' %></strong></p>
       <p class="mt-2 text-sm text-gray-600">Transfer tepat sebesar total di atas, lalu unggah foto bukti transfer di bawah ini.</p>
     </section>
 

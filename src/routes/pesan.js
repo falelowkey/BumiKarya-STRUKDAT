@@ -16,6 +16,7 @@ const {
   cariAdminId,
   muatRoom,
 } = require('../services/pesan');
+const { cariBotId, balasanBot } = require('../services/bot');
 
 // Aturan akses room (diuji di tests/revisi2_notifikasi.test.js):
 // pemilik room boleh; admin boleh semua room; selain itu tidak boleh.
@@ -103,6 +104,21 @@ router.post('/room/:id/kirim', wajibLogin, async (req, res, next) => {
       return res.redirect(`/pesan/room/${roomId}`);
     }
     await kirimPesan(pool, roomId, req.session.user.id, isi);
+    // (Revisi 4, Pengguna 9) Balasan otomatis Bot BumiKarya — HANYA di
+    // room Hubungi Admin, HANYA untuk pesan dari pengguna (bukan admin,
+    // bukan bot), dan HANYA satu balasan per pesan pengguna. Bot tidak
+    // pernah membalas pesannya sendiri, jadi tidak bisa terjadi loop.
+    try {
+      if (room.konteks === 'admin' && req.session.user.role !== 'admin') {
+        const botId = await cariBotId(pool);
+        if (botId && Number(req.session.user.id) !== botId) {
+          const balasan = balasanBot(isi);
+          if (balasan) await kirimPesan(pool, roomId, botId, balasan);
+        }
+      }
+    } catch (err) {
+      console.error('Balasan bot gagal (diabaikan):', err.message);
+    }
     return res.redirect(`/pesan/room/${roomId}`);
   } catch (err) {
     return next(err);

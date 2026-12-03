@@ -28,8 +28,8 @@
                 <span class="min-w-0">
                   <span class="flex items-center gap-2">
                     <span class="font-bold text-daun-800 truncate"><%= r.nama_lawan %></span>
-                    <% if (r.konteks === 'admin') { %><span class="shrink-0 bg-daun-100 text-daun-800 text-xs font-semibold px-2 py-0.5 rounded-full">Admin</span><% } %>
-                    <% if (r.konteks === 'pengepul') { %><span class="shrink-0 bg-tanah-100 text-tanah-800 text-xs font-semibold px-2 py-0.5 rounded-full">Pengepul</span><% } %>
+                    <% const labelLawan = r.role_lawan === 'admin' ? 'Admin' : (r.role_lawan === 'pengepul' ? 'Pengepul' : 'Pengguna'); %>
+                    <span class="shrink-0 bg-daun-100 text-daun-800 text-xs font-semibold px-2 py-0.5 rounded-full"><%= labelLawan %></span>
                     <% if (r.belum_dibaca > 0) { %><span class="shrink-0 min-w-[1.25rem] h-5 px-1.5 rounded-full bg-tanah-500 text-white text-xs font-bold inline-flex items-center justify-center"><%= r.belum_dibaca %></span><% } %>
                   </span>
                   <span class="block mt-1 text-sm text-gray-600 truncate"><%= r.pesan_terakhir || 'Belum ada pesan.' %></span>

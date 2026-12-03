@@ -32,7 +32,7 @@ async function dapatkanAtauBuatRoom(sumber, userA, userB, konteks = null) {
     return baru[0];
   } catch (err) {
     // Balapan dua request bersamaan: room sudah dibuat request lain.
-    if (err && (err.code === 'ER_DUP_ENTRY' || err.errno === 1062)) {
+    if (err && (err.code === 'ER_DUP_ENTRY' || err.code === '23505' || err.errno === 1062)) {
       const [ulang] = await sumber.execute(
         `SELECT * FROM pesan_room
           WHERE peserta_a = ? AND peserta_b = ? AND konteks = ?`,
@@ -91,10 +91,13 @@ async function daftarRoom(sumber, userId) {
 }
 
 // Isi percakapan satu room, urut dari yang terlama (seperti chat biasa).
+// (Revisi 4, Admin 8) Sertakan peran + email pengirim supaya tampilan
+// chat bisa memberi label yang benar: Pengguna / Admin / Pengepul / Bot.
 async function daftarPesan(sumber, roomId, limit = 50) {
   const [baris] = await sumber.execute(
     `SELECT p.id, p.room_id, p.pengirim_id, p.isi, p.dibaca, p.created_at,
-            u.nama AS nama_pengirim
+            u.nama AS nama_pengirim, u.role AS peran_pengirim,
+            u.email AS email_pengirim
        FROM pesan p
        JOIN users u ON u.id = p.pengirim_id
       WHERE p.room_id = ?

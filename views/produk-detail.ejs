@@ -39,7 +39,8 @@
         <% if (p.nama_penjual) { %><p class="mt-2 text-sm"><span class="font-semibold">Penjual:</span> <%= p.nama_penjual %></p><% } %>
         <% if (p.nama_kategori) { %><p class="mt-1 text-sm"><span class="font-semibold">Kategori:</span> <%= p.nama_kategori %></p><% } %>
 
-        <% if ((p.stok || 0) > 0) { %>
+        <% const adalahAdmin = (typeof user !== 'undefined' && user && user.role === 'admin'); %>
+        <% if ((p.stok || 0) > 0 && !adalahAdmin) { %>
           <form action="/keranjang/tambah" method="POST" class="mt-6 bg-white rounded-xl shadow p-4">
             <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
             <input type="hidden" name="produk_id" value="<%= p.id %>">
@@ -49,6 +50,8 @@
               <button type="submit" class="flex-1 bg-daun-600 hover:bg-daun-700 text-white font-semibold px-4 py-2 rounded-lg">+ Tambah ke Keranjang</button>
             </div>
           </form>
+        <% } else if (adalahAdmin) { %>
+          <p class="mt-6 bg-white rounded-xl shadow p-4 text-gray-600">Anda masuk sebagai admin — halaman ini hanya untuk melihat detail produk. Pembelian dilakukan lewat akun warga.</p>
         <% } else { %>
           <p class="mt-6 bg-white rounded-xl shadow p-4 text-gray-600">Produk ini sedang habis. Cek lagi nanti atau lihat produk lain di katalog.</p>
         <% } %>

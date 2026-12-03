@@ -74,7 +74,7 @@ async function setDisetujuiAt(conn, produkId, nilai) {
     }
     await conn.execute('UPDATE produk SET disetujui_at = ? WHERE id = ?', [nilai, produkId]);
   } catch (err) {
-    if (err && (err.code === 'ER_BAD_FIELD_ERROR' || /Unknown column/i.test(err.message || ''))) return;
+    if (err && (err.code === 'ER_BAD_FIELD_ERROR' || err.code === '42703' || /Unknown column|does not exist/i.test(err.message || ''))) return;
     throw err;
   }
 }

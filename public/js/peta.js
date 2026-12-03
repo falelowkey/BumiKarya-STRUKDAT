@@ -30,15 +30,17 @@
   }).addTo(map);
 
   /* --- Daftar daerah Surabaya Selatan (pilihan di atas peta). ---
-     Ketintang adalah daerah default yang terpilih. */
+     Tiap daerah punya pusat peta + nama wilayah di database (dipakai
+     menyaring daftar pengepul, Revisi 4 Pengguna 5 & Admin 4). Daerah
+     yang wilayahnya null belum punya pengepul terdaftar di database. */
   var DAERAH = {
-    ketintang:   { nama: 'Ketintang',    lat: -7.3135, lng: 112.7265 },
-    gayungan:    { nama: 'Gayungan',     lat: -7.3220, lng: 112.7250 },
-    wonocolo:    { nama: 'Wonocolo',     lat: -7.3080, lng: 112.7400 },
-    jemursari:   { nama: 'Jemursari',    lat: -7.3227, lng: 112.7387 },
-    pagesangan:  { nama: 'Pagesangan',   lat: -7.3341, lng: 112.7106 },
-    bendulmerisi:{ nama: 'Bendul Merisi',lat: -7.3088, lng: 112.7422 },
-    margorejo:   { nama: 'Margorejo',    lat: -7.3126, lng: 112.7359 }
+    ketintang:   { nama: 'Ketintang',    lat: -7.3135, lng: 112.7265, wilayah: 'ketintang' },
+    gayungan:    { nama: 'Gayungan',     lat: -7.3220, lng: 112.7250, wilayah: null },
+    wonocolo:    { nama: 'Wonocolo',     lat: -7.3080, lng: 112.7400, wilayah: 'wonocolo' },
+    jemursari:   { nama: 'Jemursari',    lat: -7.3227, lng: 112.7387, wilayah: null },
+    pagesangan:  { nama: 'Pagesangan',   lat: -7.3341, lng: 112.7106, wilayah: null },
+    bendulmerisi:{ nama: 'Bendul Merisi',lat: -7.3088, lng: 112.7422, wilayah: null },
+    margorejo:   { nama: 'Margorejo',    lat: -7.3126, lng: 112.7359, wilayah: null }
   };
 
   var pilihDaerah = document.getElementById('pilih-daerah');
@@ -46,6 +48,7 @@
     pilihDaerah.addEventListener('change', function () {
       var d = DAERAH[pilihDaerah.value];
       if (d) map.setView([d.lat, d.lng], 15);
+      saringDaerah(pilihDaerah.value);
     });
   }
 
@@ -103,10 +106,39 @@
     return html;
   }
 
+  /* --- Penanda pengepul (disimpan bersama wilayahnya supaya bisa
+       disaring mengikuti daerah yang dipilih). --- */
+  var markerPengepul = [];
+  function normalisasiWilayah(nama) {
+    return String(nama || '').toLowerCase().replace(/[^a-z]/g, '');
+  }
   pengepul.forEach(function (pg) {
     if (pg.lat == null || pg.lng == null) return;
-    L.marker([Number(pg.lat), Number(pg.lng)], { icon: ikonPengepul }).addTo(map).bindPopup(isiPopup(pg));
+    var marker = L.marker([Number(pg.lat), Number(pg.lng)], { icon: ikonPengepul }).addTo(map).bindPopup(isiPopup(pg));
+    markerPengepul.push({ marker: marker, wilayah: normalisasiWilayah(pg.wilayah_nama) });
   });
+
+  /* Saring penanda + kartu daftar pengepul mengikuti daerah yang dipilih
+     (Revisi 4, Pengguna 5 & Admin 4). "Semua daerah" menampilkan
+     semuanya; daerah yang belum punya pengepul menampilkan pesan kosong. */
+  function saringDaerah(kunci) {
+    var d = DAERAH[kunci];
+    var semua = (kunci === 'semua' || !d);
+    var wilayah = semua ? null : (d.wilayah || '');
+    markerPengepul.forEach(function (item) {
+      var cocok = semua || (wilayah !== '' && item.wilayah === wilayah);
+      if (cocok) { if (!map.hasLayer(item.marker)) item.marker.addTo(map); }
+      else if (map.hasLayer(item.marker)) map.removeLayer(item.marker);
+    });
+    var jumlahTampil = 0;
+    document.querySelectorAll('#daftar-pengepul-grid article[data-pengepul-id]').forEach(function (kartu) {
+      var cocok = semua || (wilayah !== '' && normalisasiWilayah(kartu.getAttribute('data-wilayah')) === wilayah);
+      kartu.style.display = cocok ? '' : 'none';
+      if (cocok) jumlahTampil += 1;
+    });
+    var pesanKosong = document.getElementById('pesan-kosong-daerah');
+    if (pesanKosong) pesanKosong.classList.toggle('hidden', jumlahTampil > 0);
+  }
 
   /* --- Gambar rute (polyline) --- */
   function tampilkanRute(rute) {

@@ -107,7 +107,10 @@ function urutanPersetujuanTerbaru(punyaKolom) {
     : 'ORDER BY p.created_at DESC';
 }
 
-// GET / — beranda: produk terbaru, dampak lingkungan, total pengguna.
+// GET / — beranda: produk terbaru, angka aktivitas, total pengguna.
+// (Revisi 4, Pengguna 1+2 & Admin 1) Kartu statistik: pesanan masuk dan
+// poin yang dikumpulkan pengguna; untuk admin, kartu pertama diganti
+// jumlah penjual terdaftar yang mengeklik ke Data Penjual.
 router.get('/', async (req, res, next) => {
   try {
     const punyaDisetujuiAt = await adaKolomDisetujui(pool);
@@ -119,14 +122,34 @@ router.get('/', async (req, res, next) => {
     const [kg] = await pool.execute(
       "SELECT COALESCE(SUM(total_berat_kg), 0) AS total FROM setoran WHERE status = 'selesai'"
     );
-    const [pengguna] = await pool.execute('SELECT COUNT(*) AS total FROM users');
+    const [pengguna] = await pool.execute("SELECT COUNT(*) AS total FROM users WHERE email <> 'bot@bumikarya.id'");
     const [jumlahProduk] = await pool.execute("SELECT COUNT(*) AS total FROM produk WHERE aktif = 1 AND status_review = 'disetujui'");
+    const [pesanan] = await pool.execute('SELECT COUNT(*) AS total FROM pesanan');
+    const [poin] = await pool.execute("SELECT COALESCE(SUM(saldo_poin), 0) AS total FROM users WHERE email <> 'bot@bumikarya.id'");
+    // Jumlah penjual terdaftar = toko yang sudah disetujui (definisi yang
+    // sama dengan dasbor admin); bila tabel toko belum ada, fallback ke
+    // pengguna yang pernah mengunggah produk.
+    let totalPenjual = 0;
+    try {
+      const [t] = await pool.execute(
+        "SELECT COALESCE(SUM(CASE WHEN status = 'disetujui' THEN 1 ELSE 0 END), 0) AS disetujui FROM toko"
+      );
+      totalPenjual = Number(t[0].disetujui);
+    } catch (err) {
+      try {
+        const [p] = await pool.execute('SELECT COUNT(DISTINCT penjual_id) AS total FROM produk');
+        totalPenjual = Number(p[0].total);
+      } catch (err2) { /* tetap 0 */ }
+    }
     return res.render('index', {
       judul: 'BumiKarya — Dari barang bekas, jadi karya dan poin',
       produkUnggulan: produk,
       totalKg: Number(kg[0].total),
       totalPengguna: Number(pengguna[0].total),
       totalProduk: Number(jumlahProduk[0].total),
+      totalPesanan: Number(pesanan[0].total),
+      totalPoinPengguna: Number(poin[0].total),
+      totalPenjual,
     });
   } catch (err) {
     return next(err);

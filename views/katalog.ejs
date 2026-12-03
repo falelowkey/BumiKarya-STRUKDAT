@@ -23,7 +23,7 @@
           <% const daftarKat = (typeof daftarKategori !== 'undefined' && daftarKategori) ? daftarKategori : ((typeof kategoriTree !== 'undefined' && kategoriTree) ? kategoriTree : []); %>
           <% const hitungKat = (typeof jumlahPerKategori !== 'undefined' && jumlahPerKategori) ? jumlahPerKategori : {}; %>
           <% daftarKat.forEach(function(k) { %>
-            <option value="<%= k.id %>" <%= (typeof kategoriTerpilih !== 'undefined' && String(kategoriTerpilih) === String(k.id)) ? 'selected' : '' %>><%= k.namaBerjenjang || k.nama %> (<%= (typeof hitungKat[k.id] !== 'undefined' ? hitungKat[k.id] : 0) %>)</option>
+            <option value="<%= k.id %>" <%= (typeof kategoriTerpilih !== 'undefined' && String(kategoriTerpilih) === String(k.id)) ? 'selected' : '' %>><%= k.namaBerjenjang || k.nama %></option>
           <% }) %>
         </select>
       </div>

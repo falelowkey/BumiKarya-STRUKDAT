@@ -146,11 +146,11 @@ router.get('/dasbor', (req, res) => res.redirect('/admin'));
 // GET /admin — statistik ringkas.
 router.get('/', async (req, res, next) => {
   try {
-    const [pengguna] = await pool.execute('SELECT COUNT(*) AS total FROM users');
+    const [pengguna] = await pool.execute("SELECT COUNT(*) AS total FROM users WHERE email <> 'bot@bumikarya.id'");
     const [produk] = await pool.execute('SELECT COUNT(*) AS total FROM produk WHERE aktif = 1');
     const [pesanan] = await pool.execute('SELECT COUNT(*) AS total FROM pesanan');
     const [setoranAktif] = await pool.execute("SELECT COUNT(*) AS total FROM setoran WHERE status IN ('menunggu','diterima')");
-    const [poin] = await pool.execute('SELECT COALESCE(SUM(saldo_poin), 0) AS total FROM users');
+    const [poin] = await pool.execute("SELECT COALESCE(SUM(saldo_poin), 0) AS total FROM users WHERE email <> 'bot@bumikarya.id'");
     // Kartu antrean escrow/moderasi (0 bila migrasi belum diterapkan).
     let menungguReview = 0;
     let menungguVerifikasi = 0;
@@ -175,7 +175,7 @@ router.get('/', async (req, res, next) => {
     let totalToko = 0;
     try {
       const [t] = await pool.execute(
-        "SELECT COUNT(*) AS total, COALESCE(SUM(status = 'disetujui'), 0) AS disetujui FROM toko"
+        "SELECT COUNT(*) AS total, COALESCE(SUM(CASE WHEN status = 'disetujui' THEN 1 ELSE 0 END), 0) AS disetujui FROM toko"
       );
       totalToko = Number(t[0].total);
       totalPenjual = Number(t[0].disetujui);
@@ -186,41 +186,8 @@ router.get('/', async (req, res, next) => {
         totalToko = totalPenjual;
       } catch (err2) { /* tetap 0 */ }
     }
-    // Produk Terbaru (revisi 2 Pengguna 19): semua produk yang disetujui,
-    // diurutkan dari persetujuan admin terbaru (produk.disetujui_at, diisi
-    // moderasi.js saat admin menyetujui; fallback created_at bila kolom
-    // belum ada / nilainya kosong — pola yang sama dengan publik.js).
-    let produkTerbaru = [];
-    try {
-      const [terbaru] = await pool.execute(
-        `SELECT p.id, p.nama, p.harga, p.stok, p.foto, p.created_at, p.disetujui_at,
-                u.nama AS nama_penjual, k.nama AS nama_kategori
-           FROM produk p
-           JOIN users u ON u.id = p.penjual_id
-           JOIN kategori k ON k.id = p.kategori_id
-          WHERE p.aktif = 1 AND p.status_review = 'disetujui'
-          ORDER BY COALESCE(p.disetujui_at, p.created_at) DESC, p.created_at DESC, p.id DESC
-          LIMIT 8`
-      );
-      produkTerbaru = terbaru;
-    } catch (err) {
-      // Kolom disetujui_at belum ada (migrasi 003 belum jalan): urutkan
-      // dari created_at saja.
-      try {
-        const [terbaru] = await pool.execute(
-          `SELECT p.id, p.nama, p.harga, p.stok, p.foto, p.created_at,
-                  NULL AS disetujui_at,
-                  u.nama AS nama_penjual, k.nama AS nama_kategori
-             FROM produk p
-             JOIN users u ON u.id = p.penjual_id
-             JOIN kategori k ON k.id = p.kategori_id
-            WHERE p.aktif = 1 AND p.status_review = 'disetujui'
-            ORDER BY p.created_at DESC, p.id DESC
-            LIMIT 8`
-        );
-        produkTerbaru = terbaru;
-      } catch (err2) { /* tetap kosong */ }
-    }
+    // (Revisi 4, Admin 6) "Produk Terbaru" dipindah ke beranda — tidak
+    // lagi ditampilkan di dasbor admin, jadi tidak lagi dimuat di sini.
     const namaTampil = req.session.namaTampil || req.session.user.nama;
     return res.render('admin/dasbor', {
       judul: 'Dasbor Admin — BumiKarya',
@@ -235,7 +202,6 @@ router.get('/', async (req, res, next) => {
       siapCair,
       totalPenjual,
       totalToko,
-      produkTerbaru,
       namaTampil,
       sapaanAdmin: sapaan(namaTampil),
     });
@@ -370,7 +336,7 @@ router.post('/toko/:id/setuju', async (req, res, next) => {
     aturPesan(req, `Toko "${toko.nama_toko}" disetujui.`, 'sukses');
     return res.redirect('/admin/toko');
   } catch (err) {
-    if (err && err.code === 'ER_NO_SUCH_TABLE') {
+    if (err && (err.code === 'ER_NO_SUCH_TABLE' || err.code === '42P01')) {
       aturPesan(req, 'Fitur persetujuan toko belum tersedia (migrasi toko belum dijalankan).', 'galat');
       return res.redirect('/admin/toko');
     }
@@ -427,7 +393,7 @@ router.post('/toko/:id/tolak', async (req, res, next) => {
     aturPesan(req, `Toko "${toko.nama_toko}" ditolak.`, 'sukses');
     return res.redirect('/admin/toko');
   } catch (err) {
-    if (err && err.code === 'ER_NO_SUCH_TABLE') {
+    if (err && (err.code === 'ER_NO_SUCH_TABLE' || err.code === '42P01')) {
       aturPesan(req, 'Fitur persetujuan toko belum tersedia (migrasi toko belum dijalankan).', 'galat');
       return res.redirect('/admin/toko');
     }

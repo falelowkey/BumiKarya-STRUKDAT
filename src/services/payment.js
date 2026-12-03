@@ -543,7 +543,7 @@ async function cairkanPesanan(conn, pesananId, adminId, buktiTransfer = null) {
     );
   } catch (err) {
     // Duplikat pesanan_id (UNIQUE): sudah pernah dicairkan.
-    if (err && (err.code === 'ER_DUP_ENTRY' || err.errno === 1062)) {
+    if (err && (err.code === 'ER_DUP_ENTRY' || err.code === '23505' || err.errno === 1062)) {
       return { berhasil: false, pesan: 'Sudah dicairkan sebelumnya.' };
     }
     throw err;

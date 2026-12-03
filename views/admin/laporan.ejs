@@ -8,7 +8,6 @@
 
   <main class="flex-1 max-w-4xl mx-auto px-4 py-8 w-full">
     <h1 class="text-2xl sm:text-3xl font-bold text-daun-800">Laporan Keuangan</h1>
-    <%- include('../partials/nav-admin') %>
 
     <% const r = (typeof ringkasan !== 'undefined' && ringkasan) ? ringkasan : {}; %>
     <% function ambil(obj) { var kunci = Array.prototype.slice.call(arguments, 1); for (var i = 0; i < kunci.length; i += 1) { if (obj && typeof obj[kunci[i]] !== 'undefined' && obj[kunci[i]] !== null) return obj[kunci[i]]; } return 0; } %>

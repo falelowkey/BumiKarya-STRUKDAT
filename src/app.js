@@ -1,11 +1,11 @@
-// Titik masuk aplikasi BumiKarya (Express + EJS + MySQL).
+// Titik masuk aplikasi BumiKarya (Express + EJS + Postgres/Neon).
 require('dotenv').config();
 const express = require('express');
 const session = require('express-session');
 const path = require('path');
 
 const { pool, poolPg } = require('./db');
-const { PgSessionStore } = require('./session-store');
+const PgSessionStore = require('./session-store');
 const { csrf } = require('./middleware/csrf');
 const { isiUserKeLocals } = require('./middleware/auth');
 const { muatGraph } = require('./services/peta');
@@ -21,20 +21,30 @@ const pesanRoutes = require('./routes/pesan');
 const profilRoutes = require('./routes/profil');
 
 const app = express();
-app.set('trust proxy', 1);
 
 // View engine EJS; folder views/ diisi subagent frontend.
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, '..', 'views'));
 
+// Di balik proxy Vercel, req.ip/secure harus membaca X-Forwarded-*.
+app.set('trust proxy', 1);
+
 // File statis (css, js, gambar, hasil upload) di public/.
-const uploadDir = process.env.VERCEL ? '/tmp/bumikarya-uploads' : path.join(__dirname, '..', 'public', 'uploads');
-app.use('/uploads', express.static(uploadDir));
 app.use(express.static(path.join(__dirname, '..', 'public')));
+// Hasil upload: di Vercel disimpan di /tmp (public/ hanya-baca saat runtime),
+// di lokal tetap di public/uploads. Mount /uploads di sini supaya foto/bukti
+// yang baru diunggah tetap bisa dibuka lewat /uploads/<nama-file>.
+const direktoriUpload = process.env.VERCEL
+  ? '/tmp/bumikarya-uploads'
+  : path.join(__dirname, '..', 'public', 'uploads');
+app.use('/uploads', express.static(direktoriUpload));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
 // Sesi aman: secret dari .env, cookie httpOnly, berlaku 1 hari.
+// Bila DATABASE_URL ada, sesi disimpan di Postgres (PgSessionStore) supaya
+// tetap hidup antar invocasi serverless; bila tidak ada (lokal tanpa Neon),
+// pakai MemoryStore bawaan. Cookie secure hanya di Vercel (HTTPS).
 app.use(session({
   secret: process.env.SESSION_SECRET || 'bumikarya-dev-secret-ganti-di-produksi',
   store: process.env.DATABASE_URL ? new PgSessionStore(poolPg) : undefined,

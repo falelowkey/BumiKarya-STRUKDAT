@@ -8,7 +8,6 @@
 
   <main class="flex-1 max-w-4xl mx-auto px-4 py-8 w-full">
     <h1 class="text-2xl sm:text-3xl font-bold text-daun-800">Review Produk</h1>
-    <%- include('../partials/nav-admin') %>
 
     <p class="mt-6 text-lg">Menunggu review (<strong><%= typeof jumlahMenunggu !== 'undefined' ? jumlahMenunggu : ((typeof antrean !== 'undefined' && antrean) ? antrean.length : 0) %></strong>)</p>
     <p class="text-sm text-gray-600">Diurutkan dari pengajuan paling lama. Hanya produk yang disetujui yang tampil di katalog dan bisa dibeli.</p>

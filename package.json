@@ -1,18 +1,23 @@
 {
   "name": "bumikarya",
   "version": "1.0.0",
-  "description": "BumiKarya \u2014 bank sampah digital: marketplace kerajinan barang bekas, jual-beli barang bekas ke pengepul, dan poin reward.",
+  "description": "BumiKarya — bank sampah digital: marketplace kerajinan barang bekas, jual-beli barang bekas ke pengepul, dan poin reward.",
   "main": "src/app.js",
   "directories": {
     "test": "tests"
   },
   "scripts": {
-    "start": "node src/app.js"
+    "start": "node src/app.js",
+    "test": "jest"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
+  "devDependencies": {
+    "jest": "^30.5.2"
+  },
   "dependencies": {
+    "bcrypt": "^5.1.1",
     "bcryptjs": "^3.0.3",
     "dotenv": "^16.4.5",
     "ejs": "^3.1.10",
@@ -20,6 +25,6 @@
     "express-session": "^1.18.1",
     "multer": "^1.4.5-lts.1",
     "mysql2": "^3.11.3",
-    "pg": "^8.23.1"
+    "pg": "^8.13.1"
   }
 }
